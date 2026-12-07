@@ -6,7 +6,7 @@ install:
 	uv sync
 
 data:
-	uv run m3 init mimic-iv-demo
+	uv run python scripts/get_data.py
 
 ask:
 	uv run m3rp ask "$(Q)"

@@ -8,6 +8,7 @@ import json
 import time
 from pathlib import Path
 
+from openai import APIConnectionError, InternalServerError
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TimeElapsedColumn
 
 from .agent import Agent, m3_tools
@@ -50,7 +51,14 @@ async def run_benchmark(
         async def one(q: dict, progress, task):
             async with sem:
                 try:
-                    res = await agent.run(q["question"])
+                    for attempt in range(3):  # network hiccups (502, dropped connection)
+                        try:
+                            res = await agent.run(q["question"])
+                            break
+                        except (APIConnectionError, InternalServerError):
+                            if attempt == 2:
+                                raise
+                            await asyncio.sleep(5 * (attempt + 1))
                     ok, why = await judge.grade(q["question"], q["gold_answer"], res.answer)
                     row = {
                         "id": int(q["id"]),

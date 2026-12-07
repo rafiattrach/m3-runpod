@@ -250,7 +250,14 @@ function extractAnswer(text) {
   const lines = (text || "").split("\n");
   for (let i = lines.length - 1; i >= 0; i--) {
     const m = lines[i].match(/^\s*\**\s*answer\s*:\**\s*(.*)$/i);
-    if (m) return m[1].replace(/\*+$/, "").trim() || lines.slice(i + 1).join(" ").trim();
+    if (m) {
+      const head = m[1].replace(/\*+$/, "").trim();
+      const rest = lines.slice(i + 1)
+        .map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").replace(/\*\*/g, "").trim())
+        .filter(Boolean).join("; ");
+      if (!head) return rest;
+      return head.endsWith(":") && rest ? `${head} ${rest}` : head;
+    }
   }
   return (text || "").trim();
 }

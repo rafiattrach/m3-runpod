@@ -1,0 +1,17 @@
+{
+  "judge_model": "gpt-oss-20b",
+  "labels": 200,
+  "agreement": 0.885,
+  "by_model": {
+    "claude-sonnet-4": {
+      "human_accuracy": 0.94,
+      "judge_accuracy": 0.82,
+      "agreement": 0.88
+    },
+    "gpt-oss-20b": {
+      "human_accuracy": 0.93,
+      "judge_accuracy": 0.82,
+      "agreement": 0.89
+    }
+  }
+}

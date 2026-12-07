@@ -96,13 +96,18 @@ def _tool_text(result: Any) -> str:
         if text:
             parts.append(text)
     out = "\n".join(parts) or str(getattr(result, "data", "")) or "(empty)"
+    # M3 prints the backend and the local file path on every call. The model doesn't
+    # need either, and the path shouldn't end up in traces or on screen.
+    out = "\n".join(
+        ln for ln in out.splitlines() if "Database Path" not in ln and "Current Backend" not in ln
+    ).strip()
     if len(out) > TOOL_RESULT_LIMIT:
         out = out[:TOOL_RESULT_LIMIT] + f"\n... (truncated, {len(out)} chars total)"
     return out
 
 
 class Agent:
-    def __init__(self, settings: Settings, mcp: Client, tool_specs: list[dict], max_steps: int = 16):
+    def __init__(self, settings: Settings, mcp: Client, tool_specs: list[dict], max_steps: int = 30):
         self.settings = settings
         self.mcp = mcp
         self.tool_specs = tool_specs
@@ -176,10 +181,29 @@ class Agent:
                     text = f"Tool error: {e}"
                 yield Event("tool_result", {"name": tc.function.name, "text": text, "step": step})
                 messages.append({"role": "tool", "tool_call_id": tc.id, "content": text})
+        # Out of steps: ask for the best answer from what it has already seen, no more tools.
+        messages.append(
+            {
+                "role": "user",
+                "content": "Stop exploring. Give your best final answer now from the results "
+                "you already have, on a line starting with 'Answer:'.",
+            }
+        )
+        final = ""
+        try:
+            resp = await self.llm.chat.completions.create(
+                model=self.settings.model, messages=messages, temperature=0, max_tokens=4096
+            )
+            final = (resp.choices[0].message.content or "").strip()
+            if resp.usage:
+                usage["prompt"] += resp.usage.prompt_tokens
+                usage["completion"] += resp.usage.completion_tokens
+        except Exception as e:
+            final = f"Answer: (no answer within the step budget, last call failed: {e})"
         yield Event(
             "answer",
             {
-                "text": "Answer: (no answer within the step budget)",
+                "text": final or "Answer: (no answer within the step budget)",
                 "steps": self.max_steps,
                 "tool_calls": calls,
                 "seconds": time.perf_counter() - t0,

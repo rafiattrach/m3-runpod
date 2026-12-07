@@ -43,13 +43,18 @@ class Judge:
             f"Question:\n{question}\n\nGold answer:\n{gold or '(empty)'}\n\n"
             f"Model answer:\n{answer or '(none)'}"
         )
-        resp = await self.llm.chat.completions.create(
-            model=self.model,
-            messages=[{"role": "system", "content": RUBRIC}, {"role": "user", "content": msg}],
-            temperature=0,
-            max_tokens=2048,
-        )
-        return parse_verdict(resp.choices[0].message.content or "")
+        messages = [{"role": "system", "content": RUBRIC}, {"role": "user", "content": msg}]
+        text = ""
+        # gpt-oss can spend its whole budget reasoning and return no JSON. Retry instead of
+        # counting that as a wrong answer.
+        for _ in range(3):
+            resp = await self.llm.chat.completions.create(
+                model=self.model, messages=messages, temperature=0, max_tokens=8192
+            )
+            text = resp.choices[0].message.content or ""
+            if re.search(r"\{.*\}", text, re.DOTALL):
+                break
+        return parse_verdict(text)
 
 
 def parse_verdict(text: str) -> tuple[bool, str]:

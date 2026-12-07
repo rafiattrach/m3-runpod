@@ -36,7 +36,7 @@ def load_settings() -> Settings:
         raise SystemExit("M3RP_ENDPOINT_ID is not set. See the README for how to deploy one.")
     db = os.environ.get("M3_DB_PATH")
     if db:
-        db = str(Path(db).expanduser())
+        db = str(Path(db).expanduser().resolve())
     return Settings(
         api_key=key,
         endpoint_id=endpoint,

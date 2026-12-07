@@ -33,22 +33,30 @@ grader that was itself checked against the paper's human labels.
 
 ## Results
 
-EHRSQL (NAACL 2024), the same 100 questions as the M3 paper, on the MIMIC-IV demo.
+EHRSQL (NAACL 2024 shared task), the same 100 questions and the same database as the M3 paper.
 
 <p align="center">
   <img src="assets/results.svg" alt="EHRSQL accuracy" width="720">
 </p>
 
-RESULTS_TABLE
+| Setup | Graded by | Accuracy |
+|---|---|---|
+| Claude Sonnet 4, desktop client (M3 paper) | humans | 94% |
+| gpt-oss-20b, local desktop client (M3 paper) | humans | 93% |
+| Claude Sonnet 4, desktop client (M3 paper) | gpt-oss-20b judge | 82% |
+| gpt-oss-20b, local desktop client (M3 paper) | gpt-oss-20b judge | 82% |
+| **gpt-oss-20b on Runpod Serverless, unattended (this repo)** | gpt-oss-20b judge | **61%** |
+
+The Runpod run answers all 100 questions in 5.4 minutes of wall time with up to three GPU workers, 8.81 tool calls per question on average, and no human in the loop. In the paper a person sat with each conversation in a desktop app.
 
 **The grader.** A model can't be trusted to grade until it has been checked, so `m3rp judge-check`
 regrades the 200 hand-labelled answers from the paper. The judge (gpt-oss-20b on the same endpoint)
-agrees with the human labels on JUDGE_AGREE of them, and every disagreement goes the same way: the
+agrees with the human labels on 88.5% of them, and every disagreement goes the same way: the
 judge is stricter than the human graders and never accepted an answer they had rejected. Judge
 scores are a lower bound, so the fair comparison is judge against judge, which is what the
 chart shows.
 
-Every run is in [`results/`](results): each question, the full tool trace, the answer, the verdict
+The published run is in [`results/published`](results/published): each question, the full tool trace, the answer, the verdict
 and the judge's reason.
 
 ## How it works
@@ -62,17 +70,18 @@ and the judge's reason.
   vLLM's gpt-oss parsers. The full config is in [`deploy/endpoint.json`](deploy/endpoint.json).
 - **Tools:** M3's own MCP server, started locally over stdio against DuckDB. The model sees schema,
   table and SQL tools and nothing else. Queries are read-only.
-- **Agent:** a plain OpenAI tool-calling loop ([`agent.py`](src/m3_runpod/agent.py)), about 150 lines.
-  When gpt-oss emits a malformed tool call it gets sent back once to fix it instead of ending the run.
+- **Agent:** a plain OpenAI tool-calling loop ([`agent.py`](src/m3_runpod/agent.py)), about 200 lines.
+  When gpt-oss emits a malformed tool call it gets sent back to fix it, and if it runs out of steps
+  it answers from what it has already seen.
 
 ## Quickstart
 
 ```bash
 git clone https://github.com/rafiattrach/m3-runpod && cd m3-runpod
 uv sync
-uv run m3 init mimic-iv-demo     # downloads the open MIMIC-IV demo from PhysioNet
-cp .env.example .env             # add RUNPOD_API_KEY
-uv run python deploy/deploy.py   # creates the endpoint, prints M3RP_ENDPOINT_ID for .env
+uv run python scripts/get_data.py   # EHRSQL's build of the open MIMIC-IV demo, as DuckDB
+cp .env.example .env                # add RUNPOD_API_KEY
+uv run python deploy/deploy.py      # creates the endpoint, prints M3RP_ENDPOINT_ID for .env
 ```
 
 Then:
