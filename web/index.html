@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M3 on Runpod</title>
+<link rel="icon" href="/assets/m3_logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --panel: #ffffff;
+    --ink: #1c1f23;
+    --muted: #6b7078;
+    --faint: #9a9ea5;
+    --rule: #e2e0d9;
+    --rule-strong: #cfccc3;
+    --code-bg: #f1efe9;
+    --accent: #0b6e69;
+    --accent-soft: #e3f0ee;
+    --warn: #a4471b;
+    --kw: #0b5f8a;
+    --str: #8a5a00;
+    --num: #a4471b;
+    --fn: #0b6e69;
+    --cm: #9a9ea5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121416;
+      --panel: #181b1e;
+      --ink: #e4e5e3;
+      --muted: #9aa0a6;
+      --faint: #6c7177;
+      --rule: #2a2e33;
+      --rule-strong: #3a3f45;
+      --code-bg: #1e2226;
+      --accent: #4fb7ac;
+      --accent-soft: #1b2e2c;
+      --warn: #e08a5c;
+      --kw: #7cb8e0;
+      --str: #d9b26a;
+      --num: #e08a5c;
+      --fn: #4fb7ac;
+      --cm: #6c7177;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 "IBM Plex Sans", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono, pre, code, input, button { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+
+  header {
+    border-bottom: 1px solid var(--rule);
+    background: var(--panel);
+  }
+  header .wrap {
+    display: flex; align-items: center; gap: 14px;
+    padding-top: 12px; padding-bottom: 12px;
+  }
+  header img { width: 36px; height: 36px; display: block; }
+  header h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: 0.01em; }
+  header h1 span { color: var(--muted); font-weight: 400; }
+  .status {
+    margin-left: auto; display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
+  .dot.ok { background: var(--accent); }
+  .dot.bad { background: var(--warn); }
+
+  main.wrap { padding-top: 24px; padding-bottom: 40px; }
+
+  form.ask {
+    display: flex; align-items: stretch;
+    border: 1px solid var(--rule-strong); background: var(--panel);
+  }
+  form.ask label {
+    display: flex; align-items: center; padding: 0 12px;
+    color: var(--accent); font-family: "IBM Plex Mono", monospace; font-weight: 600;
+    border-right: 1px solid var(--rule);
+  }
+  form.ask input {
+    flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink);
+    font-size: 14px; padding: 12px; outline: none;
+  }
+  form.ask button {
+    border: 0; border-left: 1px solid var(--rule-strong); background: var(--ink); color: var(--bg);
+    font-size: 13px; font-weight: 600; padding: 0 18px; cursor: pointer; letter-spacing: 0.04em;
+  }
+  form.ask button:disabled { opacity: 0.45; cursor: default; }
+  form.ask:focus-within { border-color: var(--accent); }
+
+  .examples { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  .examples button {
+    border: 1px solid var(--rule); background: transparent; color: var(--muted);
+    font-size: 12px; padding: 4px 8px; cursor: pointer; text-align: left;
+  }
+  .examples button:hover { color: var(--ink); border-color: var(--rule-strong); background: var(--panel); }
+  .examples-label { font-size: 11px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 14px; }
+
+  .result {
+    margin-top: 24px; border: 1px solid var(--rule-strong); border-left: 3px solid var(--accent);
+    background: var(--panel); padding: 16px 18px;
+  }
+  .result[hidden] { display: none; }
+  .result .q { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+  .result .a { font-size: 20px; font-weight: 500; margin: 0; word-wrap: break-word; }
+  .result details { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .result details pre { white-space: pre-wrap; margin: 6px 0 0; font-size: 12px; }
+  .metrics {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 0; margin-top: 14px; border-top: 1px solid var(--rule);
+  }
+  .metrics div { padding: 10px 12px 0 0; }
+  .metrics dt { font-size: 11px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.08em; }
+  .metrics dd { margin: 0; font-family: "IBM Plex Mono", monospace; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .result.err { border-left-color: var(--warn); }
+  .result.err .a { color: var(--warn); font-size: 15px; font-family: "IBM Plex Mono", monospace; }
+
+  .trace-head {
+    display: flex; align-items: baseline; gap: 12px; margin: 28px 0 8px;
+    padding-bottom: 6px; border-bottom: 1px solid var(--rule);
+    font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--muted);
+  }
+  .trace-head b { color: var(--ink); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+  .trace-head .right { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .trace-head .live { color: var(--accent); }
+
+  .empty { color: var(--faint); font-size: 13px; padding: 18px 0; font-family: "IBM Plex Mono", monospace; }
+
+  .call { display: grid; grid-template-columns: 44px 1fr; gap: 0 10px; padding: 12px 0; border-bottom: 1px dashed var(--rule); }
+  .call .n { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--faint); padding-top: 2px; text-align: right; }
+  .call .body { min-width: 0; }
+  .call .meta { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .call .meta .tool { color: var(--fn); font-weight: 600; }
+  pre {
+    margin: 0; padding: 10px 12px; background: var(--code-bg); border: 1px solid var(--rule);
+    font-size: 12.5px; line-height: 1.5; overflow-x: auto; tab-size: 2;
+  }
+  pre.sql { white-space: pre-wrap; word-break: break-word; }
+  pre.out { margin-top: 6px; background: var(--panel); max-height: 320px; overflow: auto; color: var(--ink); }
+  pre.out.pending { color: var(--faint); }
+  pre.out.error { color: var(--warn); }
+  .k { color: var(--kw); font-weight: 600; }
+  .s { color: var(--str); }
+  .d { color: var(--num); }
+  .c { color: var(--cm); font-style: italic; }
+  .rows { font-size: 11px; color: var(--faint); margin-top: 4px; font-family: "IBM Plex Mono", monospace; }
+
+  footer { border-top: 1px solid var(--rule); padding: 14px 0 24px; font-size: 12px; color: var(--muted); font-family: "IBM Plex Mono", monospace; }
+
+  @media (max-width: 600px) {
+    header h1 span { display: none; }
+    .status .ep { display: none; }
+    .call { grid-template-columns: 1fr; }
+    .call .n { text-align: left; padding: 0 0 4px; }
+    .result .a { font-size: 17px; }
+    form.ask button { padding: 0 12px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <img src="/assets/m3_logo.png" alt="M3">
+    <h1>M3 query console <span>/ MIMIC-IV demo</span></h1>
+    <div class="status mono"><span class="dot" id="dot"></span><span id="status">connecting</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <form class="ask" id="form" autocomplete="off">
+    <label for="q">&gt;</label>
+    <input id="q" name="q" placeholder="Ask a question about the MIMIC-IV demo data" required>
+    <button id="run" type="submit">RUN</button>
+  </form>
+  <div class="examples-label">Examples from EHRSQL</div>
+  <ul class="examples" id="examples"></ul>
+
+  <section class="result" id="result" hidden>
+    <p class="q" id="rq"></p>
+    <p class="a" id="ra"></p>
+    <details id="rfull" hidden><summary>Full model reply</summary><pre id="rtext"></pre></details>
+    <dl class="metrics" id="metrics"></dl>
+  </section>
+
+  <div class="trace-head">
+    <b>Trace</b><span id="stepinfo">idle</span>
+    <span class="right" id="clock"></span>
+  </div>
+  <div id="trace"><div class="empty">Each SQL query and its result will show up here as the model runs.</div></div>
+</main>
+
+<footer><div class="wrap">gpt-oss-20b on Runpod Serverless · M3 · MIMIC-IV demo</div></footer>
+
+<script>
+const EXAMPLES = [
+  "How many current patients are 30s?",
+  "Please list the top five most frequent specimens tested.",
+  "How many prescriptions were ordered for cyanocobalamin in 2100?",
+  "Retrieve the marital status of patient 10006580 on the last hospital stay.",
+  "What is the length of the first hospital stay in days for patient 10016742?",
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const KEYWORDS = new Set(("select from where and or not in is null as on join left right inner outer full cross " +
+  "group by order having limit offset distinct count sum avg min max case when then else end between like ilike " +
+  "union all with desc asc over partition dense_rank rank row_number cast date datetime interval extract exists " +
+  "true false describe show tables strftime coalesce round").split(" "));
+
+function highlightSQL(sql) {
+  const re = /(--[^\n]*)|('(?:[^']|'')*')|("(?:[^"])*")|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)|([\s\S])/g;
+  let out = "", m;
+  while ((m = re.exec(sql))) {
+    if (m[1]) out += `<span class="c">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="s">${esc(m[2])}</span>`;
+    else if (m[3]) out += esc(m[3]);
+    else if (m[4]) out += `<span class="d">${esc(m[4])}</span>`;
+    else if (m[5]) out += KEYWORDS.has(m[5].toLowerCase()) ? `<span class="k">${esc(m[5])}</span>` : esc(m[5]);
+    else out += esc(m[6]);
+  }
+  return out;
+}
+
+function prettySQL(sql) {
+  // Put the main clauses on their own lines if the model wrote it all on one line.
+  if (sql.includes("\n")) return sql.trim();
+  return sql.trim().replace(/\s+(FROM|WHERE|GROUP BY|ORDER BY|HAVING|LIMIT|JOIN|LEFT JOIN|INNER JOIN|UNION)\b/gi, "\n$1");
+}
+
+function findSQL(args) {
+  for (const [k, v] of Object.entries(args || {})) {
+    if (typeof v === "string" && /sql|query/i.test(k)) return v;
+  }
+  return null;
+}
+
+function extractAnswer(text) {
+  const lines = (text || "").split("\n");
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const m = lines[i].match(/^\s*\**\s*answer\s*:\**\s*(.*)$/i);
+    if (m) return m[1].replace(/\*+$/, "").trim() || lines.slice(i + 1).join(" ").trim();
+  }
+  return (text || "").trim();
+}
+
+const fmtSec = (s) => s < 10 ? s.toFixed(2) + " s" : s.toFixed(1) + " s";
+const fmtInt = (n) => Number(n || 0).toLocaleString("en-US");
+
+let source = null, timer = null, t0 = 0, callN = 0, lastStep = 0, pendingOut = null;
+
+function setRunning(on) {
+  $("run").disabled = on;
+  $("run").textContent = on ? "..." : "RUN";
+  clearInterval(timer);
+  if (on) {
+    t0 = performance.now();
+    timer = setInterval(() => { $("clock").textContent = fmtSec((performance.now() - t0) / 1000); }, 100);
+    $("clock").classList.add("live");
+  } else {
+    $("clock").classList.remove("live");
+  }
+}
+
+function addCall(d) {
+  if (callN === 0) $("trace").innerHTML = "";
+  callN += 1; lastStep = d.step;
+  $("stepinfo").textContent = `step ${d.step} · ${callN} tool call${callN > 1 ? "s" : ""}`;
+  const el = document.createElement("div");
+  el.className = "call";
+  const sql = findSQL(d.args);
+  const rest = Object.fromEntries(Object.entries(d.args || {}).filter(([, v]) => v !== sql));
+  let body = `<div class="meta">step ${d.step} · <span class="tool">${esc(d.name)}</span>`;
+  if (Object.keys(rest).length) body += ` <span>${esc(JSON.stringify(rest))}</span>`;
+  body += `</div>`;
+  if (sql) body += `<pre class="sql">${highlightSQL(prettySQL(sql))}</pre>`;
+  body += `<pre class="out pending">running...</pre>`;
+  el.innerHTML = `<div class="n">${String(callN).padStart(2, "0")}</div><div class="body">${body}</div>`;
+  $("trace").appendChild(el);
+  pendingOut = el.querySelector("pre.out");
+  el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+function addResult(d) {
+  const out = pendingOut;
+  if (!out) return;
+  pendingOut = null;
+  // M3 decorates tool output with markdown bold and emoji; show it as plain text.
+  const text = (d.text || "(empty)").replace(/\*\*/g, "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]\uFE0F?\s?/gu, "");
+  out.classList.remove("pending");
+  if (/^(tool error|error)\b/i.test(text) || /\b(Error|Exception):|Query Failed/.test(text.slice(0, 200))) out.classList.add("error");
+  out.textContent = text;
+  const lines = text.split("\n").filter((l) => l.trim()).length;
+  if (lines > 2) {
+    const n = document.createElement("div");
+    n.className = "rows"; n.textContent = `${lines} lines`;
+    out.after(n);
+  }
+}
+
+function showAnswer(q, d) {
+  const r = $("result");
+  r.hidden = false; r.classList.remove("err");
+  $("rq").textContent = q;
+  $("ra").textContent = extractAnswer(d.text) || "(no answer)";
+  $("rtext").textContent = d.text || "";
+  $("rfull").hidden = !d.text || extractAnswer(d.text) === d.text.trim();
+  const m = [
+    ["Latency", fmtSec(d.seconds || 0)],
+    ["Steps", d.steps],
+    ["Tool calls", d.tool_calls],
+    ["Tokens in", fmtInt(d.prompt_tokens)],
+    ["Tokens out", fmtInt(d.completion_tokens)],
+  ];
+  $("metrics").innerHTML = m.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
+  $("stepinfo").textContent = `done · ${d.steps} step${d.steps > 1 ? "s" : ""} · ${d.tool_calls} tool call${d.tool_calls === 1 ? "" : "s"}`;
+  $("clock").textContent = fmtSec(d.seconds || 0);
+}
+
+function showError(q, text) {
+  const r = $("result");
+  r.hidden = false; r.classList.add("err");
+  $("rq").textContent = q;
+  $("ra").textContent = text;
+  $("rfull").hidden = true;
+  $("metrics").innerHTML = "";
+  $("stepinfo").textContent = "stopped";
+}
+
+function ask(q) {
+  q = q.trim();
+  if (!q) return;
+  if (source) source.close();
+  callN = 0; lastStep = 0; pendingOut = null;
+  $("q").value = q;
+  $("result").hidden = true;
+  $("trace").innerHTML = `<div class="empty">waiting for the model...</div>`;
+  $("stepinfo").textContent = "step 1";
+  $("clock").textContent = "";
+  setRunning(true);
+  history.replaceState(null, "", "?q=" + encodeURIComponent(q));
+
+  let finished = false;
+  source = new EventSource("/api/ask?q=" + encodeURIComponent(q));
+  const on = (kind, fn) => source.addEventListener(kind, (e) => { if (e.data) fn(JSON.parse(e.data)); });
+  on("queued", (d) => { $("trace").innerHTML = `<div class="empty">${esc(d.text)}</div>`; });
+  on("start", () => { $("trace").innerHTML = `<div class="empty">waiting for the model...</div>`; });
+  on("tool_call", addCall);
+  on("tool_result", addResult);
+  on("answer", (d) => { finished = true; showAnswer(q, d); });
+  on("error", (d) => { finished = true; showError(q, d.text); });
+  on("done", () => { source.close(); source = null; setRunning(false); if (callN === 0 && finished) $("trace").innerHTML = `<div class="empty">No tool calls.</div>`; });
+  source.onerror = () => {
+    // Never let EventSource reconnect on its own: that would run the question again.
+    if (source) source.close();
+    source = null;
+    setRunning(false);
+    if (!finished) showError(q, "Lost the connection to the server.");
+  };
+}
+
+$("examples").innerHTML = EXAMPLES.map((q) => `<li><button type="button">${esc(q)}</button></li>`).join("");
+$("examples").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (b && !$("run").disabled) ask(b.textContent);
+});
+$("form").addEventListener("submit", (e) => { e.preventDefault(); ask($("q").value); });
+
+fetch("/api/health").then((r) => r.json()).then((h) => {
+  $("dot").className = "dot ok";
+  $("status").innerHTML = `${esc(h.model)} <span class="ep">· endpoint ${esc(h.endpoint_id)} · ${h.tools} tools</span>`;
+}).catch(() => {
+  $("dot").className = "dot bad";
+  $("status").textContent = "server not reachable";
+});
+
+const initial = new URLSearchParams(location.search).get("q");
+if (initial) ask(initial);
+</script>
+</body>
+</html>

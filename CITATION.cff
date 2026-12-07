@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it, and the M3 paper it builds on."
+title: "m3-runpod: M3 clinical data agent on open-weight models served by Runpod Serverless"
+type: software
+authors:
+  - family-names: "Al Attrach"
+    given-names: "Rafi"
+license: MIT
+version: 0.1.0
+date-released: 2026-12-07
+keywords:
+  - MIMIC-IV
+  - MCP
+  - EHRSQL
+  - open-weight models
+  - Runpod
+references:
+  - type: software
+    title: "M3: MCP server for MIMIC-IV"
+    url: "https://github.com/rafiattrach/m3"
+    authors:
+      - family-names: "Al Attrach"
+        given-names: "Rafi"
+preferred-citation:
+  type: article
+  title: "Conversational LLMs Simplify Secure Clinical Data Access, Understanding, and Analysis"
+  authors:
+    - family-names: "Al Attrach"
+      given-names: "Rafi"
+  journal: "PLOS Digital Health"
+  year: 2025
+  notes: "Also presented at ML4H 2025. Software: https://github.com/rafiattrach/m3"

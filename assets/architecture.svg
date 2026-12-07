@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <title>m3-runpod architecture</title>
+  <desc>The agent loop, M3 MCP server and MIMIC-IV demo DuckDB run on the laptop. The gpt-oss-20b model runs on a Runpod Serverless worker-vllm endpoint. Prompts and tool results go to the model; tool calls with SQL come back.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-sm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <!-- solid card so the diagram reads on light and dark backgrounds -->
+  <rect x="0.5" y="0.5" width="959" height="419" rx="16" fill="#f8fafc" stroke="#e2e8f0"/>
+
+  <!-- Laptop -->
+  <rect x="40" y="56" width="340" height="320" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="64" y="92" font-size="18" font-weight="600" fill="#0f172a">Your laptop</text>
+  <text x="64" y="114" font-size="13" fill="#64748b">Data stays here</text>
+
+  <rect x="64" y="136" width="292" height="52" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="210" y="160" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">Agent loop</text>
+  <text x="210" y="178" font-size="12" fill="#64748b" text-anchor="middle">OpenAI client, tool dispatch</text>
+
+  <line x1="210" y1="190" x2="210" y2="214" stroke="#94a3b8" stroke-width="1.5" marker-start="url(#arrow-sm)" marker-end="url(#arrow-sm)"/>
+  <text x="220" y="207" font-size="11" fill="#94a3b8">stdio</text>
+
+  <rect x="64" y="216" width="292" height="52" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="210" y="240" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">M3 MCP server</text>
+  <text x="210" y="258" font-size="12" fill="#64748b" text-anchor="middle">schema, table and SQL tools</text>
+
+  <line x1="210" y1="270" x2="210" y2="294" stroke="#94a3b8" stroke-width="1.5" marker-start="url(#arrow-sm)" marker-end="url(#arrow-sm)"/>
+
+  <rect x="64" y="296" width="292" height="52" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="210" y="320" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">DuckDB</text>
+  <text x="210" y="338" font-size="12" fill="#64748b" text-anchor="middle">MIMIC-IV demo</text>
+
+  <!-- Runpod Serverless -->
+  <rect x="580" y="56" width="340" height="320" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="604" y="92" font-size="18" font-weight="600" fill="#0f172a">Runpod Serverless</text>
+  <text x="604" y="114" font-size="13" fill="#64748b">Only the model runs here</text>
+
+  <rect x="604" y="136" width="292" height="132" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="750" y="168" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">worker-vllm</text>
+  <text x="750" y="196" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">gpt-oss-20b</text>
+  <text x="750" y="222" font-size="12" fill="#64748b" text-anchor="middle">vLLM, 1 x 48 GB GPU</text>
+  <text x="750" y="246" font-size="12" fill="#64748b" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/v2/{id}/openai/v1</text>
+
+  <rect x="604" y="296" width="292" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+  <text x="750" y="320" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">Scales to zero</text>
+  <text x="750" y="338" font-size="12" fill="#64748b" text-anchor="middle">0 to 2 workers, billed per second</text>
+
+  <!-- Traffic between the two -->
+  <line x1="384" y1="178" x2="574" y2="178" stroke="#475569" stroke-width="1.75" marker-end="url(#arrow)"/>
+  <text x="478" y="166" font-size="13" fill="#334155" text-anchor="middle">prompts + tool results</text>
+
+  <line x1="576" y1="238" x2="386" y2="238" stroke="#475569" stroke-width="1.75" marker-end="url(#arrow)"/>
+  <text x="482" y="260" font-size="13" fill="#334155" text-anchor="middle">tool calls (SQL)</text>
+
+  <text x="480" y="400" font-size="12" fill="#94a3b8" text-anchor="middle">OpenAI-compatible chat completions over HTTPS</text>
+</svg>

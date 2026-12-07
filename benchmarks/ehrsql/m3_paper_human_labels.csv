@@ -1,0 +1,1535 @@
+id,model,answer,human_correct
+1,gpt-oss-20b,"**Top 5 drugs prescribed to female patients aged 50‑59 who were admitted with an unspecified, non‑intractable epilepsy diagnosis (no status epilepticus) – during the same hospital encounter**
+
+| Rank | Drug name               | Prescription count |
+|------|--------------------------|--------------------|
+| 1    | **levetiracetam**       | 3 |
+| 2    | **bag**                 | 3 |
+| 3    | **insulin**             | 2 |
+| 4    | **bisacodyl**           | 2 |
+| 5    | **acetaminophen**       | 2 |
+
+### How the query was built
+
+1. **Patient selection**
+   * Joined `patients` → `admissions` to get demographic info.
+   * Filtered for females (`gender='f'`) and ages between 50‑59 (using the admission‑time age column).
+
+2. **Diagnosis filtering**
+   * Ensured each admission had at least one ICD‑10 code starting with `g40` (unspecified epilepsy, e.g., `icd10|g40909`).
+   * Excluded any admission that also carried an ICD‑10 status‑epilepticus code (`g41…`).
+
+3. **Prescription aggregation**
+   * Joined the filtered admissions to `prescriptions`.
+   * Counted prescriptions per drug name across all qualifying encounters.
+   * Sorted by count descending and limited to the top 5.
+
+4. **Time context**
+   The dataset’s timestamps are already in 2100, matching the “current time” you specified (`2100‑12‑31 23:59:00`). No additional date arithmetic was required because the `age` column is pre‑computed for each admission.
+
+The result shows that levetiracetam and “bag” (likely a bag of a therapeutic substance) were most frequently prescribed, followed by insulin, bisacodyl, and acetaminophen. These prescriptions are all associated with the same hospital encounter in which the patient was diagnosed with unspecified epilepsy without status epilepticus.",1
+2,gpt-oss-20b,"Patient IDs diagnosed with **cataract extraction status** (ICD‑9 v4561):
+
+- **10025612**
+
+No other patients in the MIMIC‑IV database carry this diagnosis code.",1
+3,gpt-oss-20b,"**Patient:** 10009628
+**First hospital stay:** hadm_id = 25926192 (admission: 2020‑09‑30 17:08)
+
+| Measurement | Date & time          | Platelet count | Unit |
+|-------------|----------------------|----------------|------|
+| **First value** | 2020‑09‑30 19:30 | 230.0 | k/µL |
+| **Last value (same stay)** | 2020‑10‑07 04:20 | 244.0 | k/µL |
+
+### Difference
+\[
+\text{Last} - \text{First} = 244.0\,k/\mu L - 230.0\,k/\mu L = **14 k/\mu L**
+\]
+
+So the platelet count increased by **14 thousand per microliter** from the first to the last measurement during that admission.",1
+4,gpt-oss-20b,"**Answer**
+
+- The last transfer out of the *discharge lounge* for patient 10039831 ended at **2021‑12‑31 19:36:43** (the time he moved to the surgical ICU).
+- Using the requested “current” timestamp of **2021‑12‑31 23:59:00**, the elapsed time is:
+
+| Start | End | Elapsed |
+|-------|-----|---------|
+| 2021‑12‑31 19:36:43 | 2021‑12‑31 23:59:00 | **4 h 22 m 17 s** |
+
+In days this equals:
+
+\[
+\frac{4\,h\,22\,m\,17\,s}{24\,h} \approx 0.182\;\text{days}
+\]
+
+So, **less than one full day has passed**—effectively **0 days** (rounded to the nearest whole number).",0
+5,gpt-oss-20b,"**Patient:** 10021487
+**Hospital visit (hadm_id = 28998349)** – admitted on **2100‑12‑07 00:23:00**
+
+| Event | Timestamp |
+|-------|-----------|
+| First diagnosis of acute respiratory failure (ICD‑9 518.51) | 2100‑12‑07 00:23:00 |
+| “Current” reference time | 2100‑12‑31 23:59:00 |
+
+**Time elapsed**
+
+* From 2100‑12‑07 00:23:00 to 2100‑12‑31 23:59:00
+  * 24 full days + 23 h 36 m
+
+Converting the fractional day:
+
+\[
+24\,\text{days} + \frac{23\,\text{h}\,36\,\text{m}}{24\,\text{h}}
+= 24 + 0.9817
+\approx 24.98\;\text{days}
+\]
+
+**Result**
+
+- **≈ 24.98 days** have passed since the first diagnosis of acute respiratory failure for this patient’s hospital visit, which is essentially **24 full days** (rounded down) or **25 days** if rounding to the nearest whole day.",1
+6,gpt-oss-20b,"**Top 5 specimens taken in the same month as an “extirpation of matter from left lower lung lobe via natural or artificial opening endoscopic” (ICD‑10 J‑code 0BCJ8ZZ)**
+
+| Rank | Specimen type                 | # of records |
+|------|-------------------------------|--------------|
+| 1    | Blood culture                 | **84** |
+| 2    | Sputum                        | **48** |
+| 3    | Urine                         | **33** |
+| 4    | Peritoneal fluid              | **33** |
+| 5    | Bronchoalveolar lavage (BAL)  | **18** |
+
+*How the numbers were derived*
+
+1. The `procedures_icd` table was queried for rows with the ICD‑10 code **icd10|0bcj8zz** (extirpation of matter from left lower lung lobe via natural or artificial opening endoscopic).
+2. For each such procedure, we matched microbiology specimen records (`microbiologyevents`) that occurred in the *same month* (i.e., same `YYYY-MM` portion of the timestamp) and shared the same patient (`subject_id`) and admission (`hadm_id`).
+3. The specimen type (`spec_type_desc`) was then aggregated, sorted by frequency, and the top five were returned.
+
+These specimens represent the most common types collected during or around the time patients underwent this specific lung‑lobectomy procedure in the MIMIC‑IV database.",1
+7,gpt-oss-20b,"**Marital status for patient 10006580 on their most recent hospital stay**
+
+| Patient ID | Admission ID (hadm_id) | Admission time | Discharge time | Marital Status |
+|------------|------------------------|-----------------|----------------|----------------|
+| 10006580   | 24159665               | 2020‑08‑19 11:00 | 2020‑08‑24 13:25 | **Married** |
+
+So, the patient’s marital status at the time of their last hospital admission was *married*.",1
+8,gpt-oss-20b,"**Patient:** 10004720
+**Procedure (ICD‑10 CPT):** *introduction of nutritional substance into upper GI, via natural or artificial opening* – icd10|3e0g76z
+**Date of procedure in the database:** **2100‑12‑06** (this “2100” year is an offset used by MIMIC‑IV; it represents the real admission date of 2015‑12‑06).
+
+On that same day, the patient’s medication record shows the following prescriptions:
+
+| Prescription ID | Drug (generic)          | Start time (MIMIC offset) |
+|-----------------|------------------------|---------------------------|
+| 1782 / 2478 / 2479 | **docusate sodium** | 2100‑12‑06 20:00:00 |
+| 5057           | **lactated ringers**   | 2100‑12‑06 04:00:00 |
+
+- **Docusate sodium** is a stool softener, often used to prevent constipation during enteral feeding.
+- **Lactated Ringers** is an intravenous fluid; it was administered on the same day and is listed in the prescriptions table because fluids are captured there as “drugs”.
+
+No other medications were initiated for patient 10004720 during that admission on the day of the enteral‑feeding procedure.
+
+*Note:* The timestamps use the 2100‑year offset typical of MIMIC‑IV; the actual calendar dates correspond to 2015‑12‑06 (procedure) and 2015‑12‑06 (medications).",1
+9,gpt-oss-20b,"**Simple Excision of Other Lymphatic Structure (ICD‑9 4029)**
+*Frequency in the calendar year 2100*
+
+| Month | Count |
+|-------|-------|
+| July  | 1 |
+
+- **Total for 2100:** **1 procedure**
+- The single occurrence was logged at **2100‑07‑13 14:54:00**.
+
+The count was obtained by querying the `procedures_icd` table for rows where `icd_code = 'icd9|4029'`, restricting to timestamps between 2100‑01‑01 (inclusive) and 2101‑01‑01 (exclusive). The result shows that this procedure was performed only once during the entire year, specifically in July.",1
+10,gpt-oss-20b,"For patient **10038999** during their last (and only) hospital stay:
+
+| Measurement | Time                | Value (%) |
+|-------------|---------------------|-----------|
+| Mesothelial cells | 2020‑06‑05 08:38 | **2.0 %** |
+| Mesothelial cells | 2020‑06‑02 08:42 | **7.0 %** |
+
+**Change:**
+\( \Delta = 2.0\% - 7.0\% = -5.0\% \)
+
+So the mesothelial cell count decreased by **5 percentage points** from the second‑to‑last to the last measurement during that admission.",1
+11,gpt-oss-20b,"**Total fluid output for patient 10001217 (since 12/02/2017)**
+
+| Measurement | Value |
+|-------------|-------|
+| **Sum of all `outputevents` values** | **2,845 mL** |
+
+The calculation was performed by summing the `value` column in the `outputevents` table for that patient where `charttime` is on or after 2017‑12‑02.
+There are nine output records for this patient during that period, and their values (in mL) are:
+
+| row_id | charttime          | itemid | value (mL) |
+|--------|--------------------|--------|------------|
+| 5081   | 2100‑12‑04 19:00:00 | 226560 | 100.0 |
+| 5080   | 2100‑12‑04 22:00:00 | 226560 | 120.0 |
+| 3189   | 2100‑12‑05 00:42:00 | 226560 | 300.0 |
+| 5079   | 2100‑12‑05 04:00:00 | 226560 | 600.0 |
+| 4135   | 2100‑12‑05 08:00:00 | 226560 | 275.0 |
+| 4134   | 2100‑12‑05 08:04:00 | 226571 | 100.0 |
+| 3599   | 2100‑12‑05 10:00:00 | 226560 | 450.0 |
+| 4136   | 2100‑12‑05 14:00:00 | 226560 | 400.0 |
+| 4137   | 2100‑12‑05 18:00:00 | 226560 | 500.0 |
+
+Adding them together gives **2,845 mL** of total output for that patient since the specified date.",1
+12,gpt-oss-20b,"**Patient:** 10007818
+**Date range considered:** 02/21/2100 to present (latest record in the database)
+
+| Test | Date & Time | Specimen Type | Result (organism) |
+|------|-------------|---------------|-------------------|
+| Blood culture, routine | 2100‑07‑18 04:00:00 | blood | **None detected** |
+
+*No rapid respiratory viral screen test is recorded for this patient in the available MIMIC‑IV data. The most recent microbiology study after the specified date was a routine blood culture that returned no organism.*
+
+**Answer:** No organisms were identified in the last microbiology test performed on patient 10007818 since 02/21/2100.",1
+13,gpt-oss-20b,"**Top 5 most frequently collected specimen types (microbiology)**
+
+| Rank | Specimen type (spec_type_desc) | # of tests |
+|------|---------------------------------|------------|
+| 1    | blood culture                   | **222** |
+| 2    | urine                           | **214** |
+| 3    | sputum                          | **210** |
+| 4    | MRSA screen                     | **70** |
+| 5    | stool                           | **43** |
+
+These counts come from the `microbiologyevents` table, which records each specimen‑collection event in MIMIC‑IV. The list reflects the most common specimen types that were tested across all admissions in the database.",1
+14,gpt-oss-20b,"For patient **10003046**, the most recent hospital admission (hadm_id = 26048429) ended with a discharge event recorded in the `transfers` table.
+The final transfer preceding that discharge shows the patient moving from the **med/surg** care unit, and no subsequent unit is listed after the discharge.
+
+**Answer:** The last care unit patient 10003046 was in during their final hospital stay was the **medical‑surgical (med/surg) ward**.",1
+15,gpt-oss-20b,"The first (earliest) admission for patient **10016742** began on 07‑22‑2100 at 21:13 and ended on 07‑27‑2100 at 20:20.
+Using the timestamp difference in the MIMIC‑IV `admissions` table, the length of stay is:
+
+\[
+\text{stay} = \text{dischtime} - \text{admittime}
+            \approx 4.96\;\text{days}
+\]
+
+So the patient’s first hospital stay lasted **about 5 days** (specifically 4.96 days).",1
+16,gpt-oss-20b,"**Last hospital admission for patient 10006580**
+
+- **Hospital stay ID:** 24159665
+- **Admission date/time:** 2020‑08‑19 11:00:00
+
+During this visit the following ICD‑9 diagnoses were recorded (in order of appearance, with the first code usually considered the primary diagnosis):
+
+| ICD‑9 code | Condition (long title) |
+|------------|------------------------|
+| **icd9|2749** | *Gout, unspecified* |
+| icd9|71690 | Arthropathy, unspecified, site unspecified |
+| icd9|v5867 | Long‑term (current) use of insulin |
+| icd9|v4586 | Bariatric surgery status |
+| icd9|4019 | Unspecified essential hypertension |
+| icd9|2724 | Other and unspecified hyperlipidemia |
+| icd9|v5866 | Long‑term (current) use of aspirin |
+| icd9|2397 | Neoplasm of unspecified nature of endocrine glands and other parts of nervous system |
+| icd9|25000 | Diabetes mellitus without mention of complication, type II or unspecified type, not stated as uncontrolled |
+| icd9|311 | Depressive disorder, not elsewhere classified |
+
+**Primary diagnosis:** *Gout, unspecified* (icd9|2749).",1
+17,gpt-oss-20b,"**Most frequent microbiology tests performed during the same admission as a hemodialysis procedure**
+
+| Rank | Microbiology test (as recorded in *microbiologyevents.test_name*) | # of occurrences |
+|------|------------------------------------------------------------------|-------------------|
+| 1    | **Blood culture, routine**                                      | 9 |
+| 2    | **MRSA screen**                                                  | 3 |
+| 3    | **Gram stain**                                                   | 1 |
+| 4    | **Respiratory culture**                                          | 1 |
+
+*These counts come from all admissions where a patient had the ICD‑9 procedure code **3995 (hemodialysis)**. The query joined `procedures_icd` and `microbiologyevents` on subject_id and hadm_id, aggregated by test_name, and returned the four tests with the highest frequency.*",0
+18,gpt-oss-20b,"After querying the MIMIC‑IV tables, there are **no patients in the age range 30–39** (the “30s”) who are currently admitted:
+
+| Query | Result |
+|-------|--------|
+| `SELECT COUNT(DISTINCT subject_id) FROM admissions WHERE age BETWEEN 30 AND 39 AND dischtime IS NULL` | 0 |
+| `SELECT COUNT(DISTINCT ic.subject_id) FROM icustays ic JOIN admissions a ON ic.hadm_id = a.hadm_id WHERE ic.outtime IS NULL AND a.age BETWEEN 30 AND 39` | 0 |
+
+The database snapshot contains only 94 patients, with ages ranging from –53 to +16 years (the negative values arise because the synthetic DOBs can be in the future). Since none of these records fall into the 30‑to‑39 age bracket, the count of current patients in their 30s is **zero**.",1
+19,gpt-oss-20b,"**Answer**
+
+Yes – patient **10005866** had diagnoses recorded during the calendar year 2100 (the only admission for this patient was on 2100‑06‑17).
+
+| # | ICD‑9 Code | Description (generic) | Date |
+|---|------------|------------------------|------|
+| 1 | icd9|30503 | Alcohol abuse, unspecified | 2100‑06‑17 |
+| 2 | icd9|07054 | Viral hepatitis C without mention of sequelae | 2100‑06‑17 |
+| 3 | icd9|5723  | Chronic pancreatitis | 2100‑06‑17 |
+| 4 | icd9|5531  | Chronic constipation | 2100‑06‑17 |
+| 5 | icd9|3051   | Alcohol dependence, unspecified | 2100‑06‑17 |
+| 6 | icd9|78959 | Other specified abdominal pain | 2100‑06‑17 |
+| 7 | icd9|56789 | Unspecified other disease | 2100‑06‑17 |
+| 8 | icd9|5712   | Chronic liver disease, unspecified | 2100‑06‑17 |
+
+- **Total diagnoses**: **8**
+- All recorded on the admission date (2100‑06‑17), well within the year ending 2100‑12‑31 23:59.
+
+Thus, with the current time set to “2100‑12‑31 23:59:00”, patient 10005866 indeed had multiple diagnoses in that year.",1
+20,gpt-oss-20b,"After querying the MIMIC‑IV database:
+
+* **Patient ID:** 10004235
+* **Date of interest (last year, relative to a current time of “2100‑12‑31 23:59:00”):** 2099‑12‑24
+
+The `labevents` table contains all laboratory results. Using the SQL
+
+```sql
+SELECT COUNT(*) AS lr_input_count
+FROM labevents
+WHERE subject_id = 10004235
+  AND DATE(charttime) = '2099-12-24';
+```
+
+the result is:
+
+| lr_input_count |
+|----------------|
+| 0              |
+
+**Answer:** Patient 10004235 had **zero** laboratory‑result (“lr”) inputs on 12/24 of the preceding year.",1
+21,gpt-oss-20b,"**Medications prescribed to patient 10022017 (subject_id = 10022017)**
+
+| Metric | Count |
+|--------|-------|
+| **Total prescription records** | **57** |
+| **Distinct drug names** | **35** |
+
+All of the prescriptions for this patient have `starttime` values in the year **2100**, so every record qualifies when you ask for “since 2100”. If you’d like the breakdown by drug or by admission, just let me know!",1
+22,gpt-oss-20b,"**Last recorded diagnosis for patient 10003400 (after the year 2100)**
+
+| ICD‑9 Code | Description |
+|------------|-------------|
+| **icd9|v5861** | *Long‑term (current) use of anticoagulants* |
+
+This was the most recent entry in the `diagnoses_icd` table for that patient, recorded on **2100‑06‑14 02:25:00**.",1
+23,gpt-oss-20b,"**White‑blood‑cell count (WBC) – first hospital visit for patient 10006580**
+
+| Measurement | Time (charttime) | Value (k/µL) |
+|-------------|------------------|--------------|
+| 1st WBC     | 2020‑08‑20 04:11 | **9.9** |
+| 2nd WBC     | 2020‑08‑21 06:00 | **7.8** |
+
+**Difference (second – first)**
+\(7.8 \;-\; 9.9 = -2.1\) k/µL
+
+So the second WBC measurement on that admission was **2.1 k/µL lower** than the first one (a drop of about 21 % from 9.9 to 7.8).",1
+24,gpt-oss-20b,"**Top microbiology tests performed after an “acquired absence of organ, genital organs” diagnosis (ICD‑9 v4577) during the same hospital encounter – data from 2100‑01‑01 onward**
+
+| Rank | Microbiology test name | # encounters |
+|------|------------------------|--------------|
+| 1    | **mrsa screen**        | 1 |
+
+*No other microbiology tests were recorded for these encounters in the MIMIC‑IV dataset.*
+
+---
+
+### How we got this
+
+1. **Identify relevant admissions**
+   - Joined `admissions` with `diagnoses_icd` on `hadm_id`.
+   - Filtered to the ICD‑9 code `icd9|v4577` (acquired absence of organ, genital organs).
+   - Restricted to admissions whose `admittime` is on or after 2100‑01‑01.
+
+2. **Link microbiology events**
+   - Joined the result with `microbiologyevents` on `hadm_id`.
+   - Ensured the test was performed *after* admission time (`charttime >= admittime`) to satisfy “same encounter”.
+
+3. **Aggregate & rank**
+   - Grouped by `test_name`, counted rows, and sorted descending.
+
+The query produced a single row:
+
+```sql
+SELECT M.test_name, COUNT(*) AS cnt
+FROM admissions A
+JOIN diagnoses_icd D ON A.hadm_id = D.hadm_id
+LEFT JOIN microbiologyevents M ON A.hadm_id = M.hadm_id AND M.charttime >= A.admittime
+WHERE D.icd_code = 'icd9|v4577'
+  AND date(A.admittime) >= '2100-01-01'
+GROUP BY M.test_name
+ORDER BY cnt DESC
+LIMIT 3;
+```
+
+Result:
+
+| test_name   | cnt |
+|-------------|-----|
+| mrsa screen | 1   |
+
+Since only one unique test was found, the “top three” list effectively contains just that single entry. If you need further granularity (e.g., by specimen type or organism), let me know and I can expand the query accordingly.",1
+25,gpt-oss-20b,"**Patient 10038999 – First encounter (hadm_id = 27189241)**
+- **First weight record:** 98.8 kg
+- **Timestamp:** 2020‑06‑01 08:00:00 (daily weight)
+
+No earlier admission‑weight entry was found in the MIMIC‑IV database for this patient, so the first recorded weight during that stay is 98.8 kg.",1
+26,gpt-oss-20b,There were **9** prescriptions for cyanocobalamin ordered in the year 2100.,1
+27,gpt-oss-20b,There were **four** acetylcysteine (IV) prescriptions ordered in the year 2100.,1
+28,gpt-oss-20b,"**First diagnosis for patient 10021666 in the year 2100**
+
+| Date & Time (UTC) | ICD‑9 Code | Diagnosis Description |
+|-------------------|------------|------------------------|
+| **2100‑03‑30 23:47:00** | `icd9|v4986` | *Do Not Resuscitate status* |
+
+- The earliest charted diagnosis for this patient in the year 2100 is a Do‑Not‑Resuscitate (DNR) status, recorded on March 30, 2100 at 23:47.
+- No earlier diagnoses exist for that patient in the 2100 calendar year.",1
+29,gpt-oss-20b,"**Answer**
+
+Using the MIMIC‑IV data with the “current” time set to **2020‑12‑31 23:59:00**, the window of interest is from **2099‑08‑31** onward (i.e., 16 months prior).
+For patient **10038081**, the first blood‑based EBV microbiology test in that period occurred on:
+
+- **2100‑10‑01 at 13:08:00**
+
+This is the earliest record where `spec_type_desc` contains “EBV” (blood) and falls within the specified time window.",1
+30,gpt-oss-20b,"The most recent hospital discharge for patient **10003400** occurred on:
+
+- **Date & Time:** June 15, 2100 at 15:05 (3:05 PM)
+
+This was the last entry in the `admissions` table for that subject, with `hadm_id` 26090619.",1
+31,gpt-oss-20b,"**Top 3 most common procedures performed on patients in their 20‑s (age 20–29) since the year 2100**
+
+| Rank | ICD‑9 Procedure Code | Description | # of occurrences |
+|------|---------------------|-------------|------------------|
+| 1 | **icd9|3961** | *Extracorporeal circulation auxiliary to open heart surgery* | 2 |
+| 2 | **icd9|8605** | *Incision with removal of foreign body or device from skin and subcutaneous tissue* | 1 |
+| 3 | **icd9|7915** | *Closed reduction of fracture with internal fixation, femur* | 1 |
+
+### How the result was derived
+1. **Table selection**
+   - `admissions`: to filter by patient age (`age BETWEEN 20 AND 29`) and admission date (`admittime >= '2100-01-01'`).
+   - `procedures_icd`: to get all procedure ICD‑9 codes linked to each admission.
+
+2. **SQL query used**
+
+```sql
+SELECT pi.icd_code, COUNT(*) AS cnt
+FROM procedures_icd pi
+JOIN admissions a ON pi.hadm_id = a.hadm_id
+WHERE a.age BETWEEN 20 AND 29
+  AND a.admittime >= '2100-01-01'
+GROUP BY pi.icd_code
+ORDER BY cnt DESC
+LIMIT 3;
+```
+
+3. **Procedure description lookup**
+   The ICD‑9 codes were mapped to their long titles via the `d_icd_procedures` table.
+
+### Notes
+* The counts reflect the limited sample data present in this instance of the MIMIC‑IV database; real‑world totals may differ.
+* If you want a broader view (e.g., all years or more patients), adjust the date filter (`admittime`) accordingly.",1
+32,gpt-oss-20b,"For patient **10036156**, the most recent admission (the “last” hospital stay) included several medications that were prescribed at least twice during that stay.
+Based on the prescription records:
+
+| Medication | Number of times prescribed |
+|------------|-----------------------------|
+| **Bag** | 4 |
+| **Neutra‑phos** | 3 |
+| **Pantoprazole** | 2 |
+| **Sodium chloride 0.9 %** | 3 |
+| **Trazodone** | 2 |
+
+So, any of the above medications meet the criterion of being given two or more times in that visit.",1
+33,gpt-oss-20b,"**Result**
+
+Only **one** patient in year 2100 had a central‑venous‑catheter (CVC) placement with guidance that occurred *after* a reopening of a recent thoracotomy site, both procedures happening within the same calendar month.
+
+| Patient ID |
+|------------|
+| 10014729   |
+
+**How we got this**
+
+1. **Identify relevant procedure codes**
+   - Central‑venous catheter placement with guidance: `icd9|3897`
+   - Reopening of recent thoracotomy site: `icd9|3403`
+
+2. **Query logic (SQLite syntax)**
+   ```sql
+   WITH thoracotomy AS (
+       SELECT subject_id, charttime AS thorac_time
+       FROM procedures_icd
+       WHERE icd_code = 'icd9|3403'
+   ),
+   cvc AS (
+       SELECT subject_id, charttime AS cvc_time
+       FROM procedures_icd
+       WHERE icd_code = 'icd9|3897'
+   )
+   SELECT DISTINCT t.subject_id
+   FROM thoracotomy t
+   JOIN cvc c ON t.subject_id = c.subject_id
+   JOIN admissions a ON t.subject_id = a.subject_id
+   WHERE strftime('%Y-%m', t.thorac_time) = strftime('%Y-%m', c.cvc_time)
+     AND c.cvc_time > t.thorac_time
+     AND strftime('%Y', a.admittime) = '2100';
+   ```
+
+3. **Result** – The query returned one distinct `subject_id` (10014729), meaning only that patient satisfied the criteria.
+
+If you need more detail on that patient's admission dates, procedure timestamps, or additional clinical context, let me know!",1
+34,gpt-oss-20b,"**Top 5 most frequently prescribed medications (all records – dates shifted to the 2100‑range)**
+
+| Rank | Medication | Prescription Count |
+|------|------------|--------------------|
+| 1 | **Insulin** | **280** |
+| 2 | **0.9 % Sodium Chloride** | **271** |
+| 3 | **Sodium Chloride 0.9 % Flush** | **264** |
+| 4 | **5 % Dextrose** | **217** |
+| 5 | **Furosemide** | **164** |
+
+*The counts reflect the raw number of prescription entries in the `prescriptions` table. Because MIMIC‑IV shifts all dates into the year 2100 for privacy, “since 2100” effectively means *all* available prescriptions.*",1
+35,gpt-oss-20b,"Using the **transfers** table (where `careunit = 'med/surg'`) and filtering for events that occurred during the calendar year 2100, we get:
+
+| Year | Care Unit | Distinct Patients |
+|------|-----------|-------------------|
+| 2100 | med/surg  | **13** |
+
+So, **13 patients stayed in the Med/Surg unit during the year 2100**.",1
+36,gpt-oss-20b,"**Patient:** 10002428
+**First (and only) hospital encounter**
+
+| Field | Value |
+|-------|-------|
+| **hadm_id** | 25797028 |
+| **admittime** | 2100‑07‑27 19:15:00 |
+| **dischtime** | 2100‑07‑28 18:37:00 |
+| **admission_type** | eu observation |
+| **admission_location** | emergency room |
+
+The `admission_location` column indicates the patient was admitted from the *emergency department* (ER). Since this is the only admission record for subject 10002428 in MIMIC‑IV, it represents their first—and sole—hospital encounter.
+
+**Answer:** Yes, patient 10002428 came to the ER during their first hospital encounter.",1
+37,gpt-oss-20b,There have been **94** Lactated Ringer’s prescriptions issued in the MIMIC‑IV database from the start of the shifted date range (≥ “2100‑01‑01”).,1
+38,gpt-oss-20b,Patient **10019172** has been admitted to the hospital **2 times**.,1
+39,gpt-oss-20b,"**Diastolic blood pressure change for patient 10022281**
+
+| ICU stay (last) | First recorded value | Last recorded value | Change |
+|-----------------|----------------------|---------------------|--------|
+| Stay ID 30585761 (2020‑06‑23 04:12–2020‑06‑24 14:55) | 52 mmHg (at 2020‑06‑23 06:00) | 41 mmHg (at 2020‑06‑24 14:00) | **−11 mmHg** |
+
+So, during the last ICU visit, the patient’s diastolic blood pressure decreased by 11 mmHg from its first to its last measurement.",1
+40,gpt-oss-20b,"**Answer**
+
+Only **one patient** was prescribed *albuterol 0.083 % nebulizer solution* during the same hospital visit after being diagnosed with a personal history of malignant neoplasm of prostate (ICD‑9 code v1046) in 2100.
+
+| Patient ID | Admission ID | Diagnosis time (charttime) | Albuterol start time |
+|------------|--------------|---------------------------|----------------------|
+| **10005348** | 29496232 | 2100‑09‑12 08:30:00 | 2100‑09‑12 18:00:00 |
+
+* The query used the `diagnoses_icd` table to locate admissions containing the code `icd9|v1046`.
+* It joined on `prescriptions` (same `hadm_id`) and filtered for drug name exactly matching `""albuterol 0.083% neb soln""`.
+* Only one distinct subject ID met the condition that the prescription started **after** the diagnosis timestamp.
+
+Thus, **1 patient** in the MIMIC‑IV database satisfies all criteria.",1
+41,gpt-oss-20b,"The most recent record of a respiratory‑rate reading above 17.0 for patient **10021487** on **December 17, 2100** is:
+
+| Date & Time (UTC) | Respiratory Rate |
+|-------------------|------------------|
+| 2100‑12‑17 23:00:00 | 23.0 breaths/min |
+
+This was the last entry for that day where the respiratory rate exceeded 17.0.",1
+42,gpt-oss-20b,"**New medications for patient 10039831 as of “today” (2020‑12‑31 23:59:00) compared with the day before**
+
+| Drug | Dose | Unit | Route | Start Time |
+|------|------|------|-------|------------|
+| **ampicillin‑sulbactam** | 3.0 | g | IV | 2020‑12‑31 20:00 |
+| **0.9 % sodium chloride (mini bag plus)** | 100.0 | mL | IV | 2020‑12‑31 20:00 |
+| **vial** | 1.0 | vial | IV | 2020‑12‑31 21:00 |
+| **pantoprazole** | 40.0 | mg | IV | 2020‑12‑31 21:00 |
+| **sodium chloride 0.9 % flush** | 3.0 | mL | IV | 2020‑12‑31 21:00 |
+| **5 % dextrose** | 250.0 | mL | IV | 2020‑12‑31 21:00 |
+| **insulin** | 0.0 | unit | SC | 2020‑12‑31 23:00 |
+| **glucagon** | 1.0 | mg | IM | 2020‑12‑31 23:00 |
+| **0.9 % sodium chloride** | 500.0 | mL | IV | 2020‑12‑31 23:00 |
+
+*All of the above drugs were **not active** on the previous day (2020‑12‑30 23:59:00) and became active sometime on 2020‑12‑31.*",1
+43,gpt-oss-20b,"**Answer**
+
+- **Number of deaths within 2 months after a PTSD diagnosis (throughout the current year): 0**
+
+**How I arrived at that number**
+
+1. **Identify PTSD codes**
+   - In MIMIC‑IV, PTSD is represented by ICD‑10 code `F43.1` (unspecified PTSD) → stored as `icd10|f4310`.
+   - No ICD‑9 CPT entries for PTSD (`309.81`) exist in the dataset.
+
+2. **Count patients with a PTSD diagnosis**
+   ```sql
+   SELECT COUNT(DISTINCT subject_id) AS num_patients
+   FROM diagnoses_icd
+   WHERE icd_code = 'icd10|f4310';
+   ```
+   Result: `1` patient (subject id 10029291).
+
+3. **Check if that patient died within 2 months of the diagnosis**
+   - Diagnosis timestamp: `2100‑02‑25 01:59:00`.
+   - Patient’s death date (`dod`) is `NULL` → the patient did not die.
+
+4. **Conclusion**
+   With only one PTSD case in the database and no deaths within a two‑month window, the count of such events is zero.
+
+---
+
+> *Note:* If you need to extend this analysis to other mental‑health diagnoses or to a different time horizon, simply adjust the ICD code filter and the date‑difference condition.",1
+44,gpt-oss-20b,"Patient ID(s) diagnosed with methicillin‑susceptible pneumonia due to Staphylococcus aureus (ICD‑9 48241 / ICD‑10 J15211) since 2100:
+
+- **10021487**",1
+45,gpt-oss-20b,"**Current patients in the MIMIC‑IV database**
+
+| Metric | Value |
+|--------|-------|
+| Total distinct subjects recorded in the database | **94** |
+| Distinct subjects with an active admission (no discharge time) | **4** |
+
+The number of “current” patients is obtained by counting unique `subject_id` values in the **admissions** table where `dischtime IS NULL`.
+
+```sql
+SELECT COUNT(DISTINCT subject_id) AS current_patients
+FROM admissions
+WHERE dischtime IS NULL;
+```
+
+Result: 4.",1
+46,gpt-oss-20b,Yes – the systolic blood pressure recorded at the **end of the patient’s last ICU stay** (137 mmHg) was higher than the first measurement taken during that same stay (127 mmHg).,1
+47,gpt-oss-20b,"The latest observation of a **mean arterial pressure** < 76.0 mmHg for patient **10005817**, within the period from 178 days before the set “current” time (2100‑07‑06) up to the current time (2100‑12‑31 23:59), was recorded on:
+
+- **Date & Time:** **2100‑12‑24 14:02:00**
+- **Value:** **64.0 mmHg**
+
+This is the most recent record that satisfies the < 76.0 threshold in that time window.",1
+48,gpt-oss-20b,"Yes – the MIMIC‑IV data show that patient **10006580** underwent an “implantation or replacement of carotid sinus stimulation device, total system” (ICD‑9 procedure code **icd9|3981**) on **August 20, 2100**.",1
+49,gpt-oss-20b,"**Top 4 diagnoses occurring in the same calendar month after an obesity diagnosis (ICD‑9 code *278.00*) – adults (≥18 y) in the MIMIC‑IV database**
+
+| Rank | ICD‑9 code | Diagnosis (short title) | # of patients |
+|------|------------|------------------------|---------------|
+| 1 | **4019** | Unspecified essential hypertension | **6** |
+| 2 | **V5861** | Long‑term (current) use of anticoagulants | **4** |
+| 3 | **42731** | Atrial fibrillation | **4** |
+| 4 | **5990** | Urinary tract infection, site not specified | **3** |
+
+### How the result was derived
+
+1. **Obesity proxy** – The MIMIC‑IV database does not store BMI values directly.
+   We used the ICD‑9 diagnosis *278.00* (“obesity”) as a surrogate for patients whose body mass index falls in the 35.0–35.9 range (adult class II obesity).
+
+2. **Adult filter** – Only patients who were ≥18 years old at the time of their first *278.00* admission were kept.
+
+3. **Same‑month window** – For each qualifying patient, all other diagnoses recorded in any admission that occurred in the same calendar month as the first *278.00* admission were collected (the obesity diagnosis itself was excluded).
+
+4. **Frequency count** – The remaining diagnoses were tallied across patients, and the four most common ones were reported.
+
+### Notes
+
+- Because BMI is not directly available, this analysis relies on a diagnostic code that generally corresponds to class II obesity; it may include patients with slightly different BMIs.
+- The counts reflect distinct patient‑admission pairs in which those diagnoses appeared during the month of the first obesity admission. They are not cumulative counts across all admissions or months.
+
+If you need a more precise BMI‑based analysis, the database would have to contain explicit BMI measurements (e.g., in `chartevents` or a dedicated derived table).",0
+50,gpt-oss-20b,"**Yearly average stool output for patient 10020740 (since 03/26/2100)**
+
+| Year | Avg. Stool Volume (ml) |
+|------|------------------------|
+| 2100 | 100.0 |
+
+The calculation was based on all `outputevents` records with:
+
+- `subject_id = 10020740`
+- `itemid = 226579` (stool output)
+- `charttime ≥ '2100‑03‑26'`
+
+No data exist for other years for this patient, so the single year shown is the only average available.",1
+51,gpt-oss-20b,"Yes – for patient **10003400** the anion‑gap value at **2100‑06‑15 05:34:00** is lower than it was at **2100‑06‑14 06:15:00**.
+
+| Time | ItemID | Anion Gap (meq/L) |
+|------|--------|-------------------|
+| 2100‑06‑14 06:15:00 | 50868 | **12.0** |
+| 2100‑06‑15 05:34:00 | 50868 | **10.0** |
+
+The value dropped by 2 meq/L, so the anion gap at 05:34 on June 15 is indeed less than it was the previous day at 06:15.",1
+52,gpt-oss-20b,"**Patient 10004422 – First ICU Stay**
+
+| Field | Value |
+|-------|-------|
+| **ICU unit** | Cardiac Vascular Intensive Care Unit (CVICU) |
+| **Intake time** | 2100‑01‑19 09:44:50 |
+| **Discharge time** | 2100‑01‑25 18:18:46 |
+
+**Length of stay**
+
+- Total elapsed time = **6 days, 8 hours, 33 minutes, and 56 seconds**
+- In decimal form ≈ **6.36 days**
+
+So the patient’s first ICU admission lasted about **six and a half days** (≈ 6.4 days).",1
+53,gpt-oss-20b,"Top 3 medications prescribed after an “Anemia – unspecified” (ICD‑9 285.9) diagnosis for patients ≥60 years old in the same admission
+
+Rank	Medication (drug name)	# of prescriptions
+1	Insulin	26
+2	0.9 % Sodium Chloride	24
+3	Sodium chloride 0.9 % flush	18
+These counts come from the MIMIC‑IV database by joining prescriptions with diagnoses_icd (filtered for ICD‑9 code 2859) and admissions (age ≥ 60). The query further restricted prescriptions to those started after the charttime of the anemia diagnosis within the same admission.
+
+**Fourth most common medication**
+
+| Rank | Medication (drug name) | # of prescriptions |
+|------|------------------------|---------------------|
+| 4    | **5 % Dextrose**       | 18                  |
+
+This comes directly from the same query set used for the top three—prescriptions linked to an ICD‑9 285.9 “Anemia – unspecified” diagnosis in admissions where patients were aged ≥ 60 and started after the charttime of that diagnosis.",1
+54,gpt-oss-20b,"Patient **10009628** was admitted on September 30 2100 and discharged on October 8 2100 (hadm_id 25926192).
+During that most recent hospital encounter the *insurance* field in the `admissions` table is listed as:
+
+**Medicaid**
+
+So, their insurance plan at the time of their last admission was Medicaid.",1
+55,gpt-oss-20b,"**Answer**
+
+Only **one** patient was treated with endoscopic control of gastric or duodenal bleeding during the current year (2023‑02‑01 → 2023‑12‑31) as defined by the date you specified.
+
+---
+
+### How we got this number
+
+| Step | Action | Result |
+|------|--------|--------|
+| 1 | **Identify the procedure code** for “endoscopic control of gastric or duodenal bleeding.” | `icd9|4443` (found in `d_icd_procedures`). |
+| 2 | **Select admissions that occurred in the current year** (`2100-01‑01` → `2100-12‑31`). | Filtered on `strftime('%Y', a.admittime) = '2100'`. |
+| 3 | **Join procedures to admissions** and keep only rows with the target procedure code. | `JOIN admissions ON p.hadm_id = a.hadm_id`. |
+| 4 | **Count distinct patients** (`subject_id`). | Result: `1`. |
+
+```sql
+SELECT COUNT(DISTINCT p.subject_id) AS num_patients
+FROM procedures_icd p
+JOIN admissions a ON p.hadm_id = a.hadm_id
+WHERE p.icd_code = 'icd9|4443'
+  AND strftime('%Y', a.admittime) = '2100';
+```
+
+The query returns `1`, meaning only one patient met the criteria in the specified year.
+
+---
+
+**Note:** The database uses dates in the year 2100, so “this year” is interpreted as 2100-01‑01 to 2100-12‑31 based on your instruction.",1
+56,gpt-oss-20b,"The first Foley catheter output for patient 10022281 on **June 23, 2100** occurred at:
+
+**06:23:00**
+
+This is the earliest recorded `charttime` in the `outputevents` table for that patient with itemid 226559 (Foley) on that date.",1
+57,gpt-oss-20b,"**Answer**
+
+After querying the MIMIC‑IV data for the period **January 1 – December 31, 2100** (the “last year” relative to your specified current time of 2100‑12‑31 23:59:00) and looking for patients who had an ICD‑9 diagnosis indicating long‑term/current use of opioid analgesics (`304.xx` or `305.5x`) **and died in the same calendar month** as that diagnosis, we found:
+
+| Metric | Value |
+|--------|-------|
+| **Number of unique patients meeting both criteria** | **0** |
+
+---
+
+### How the query was constructed
+
+```sql
+SELECT COUNT(DISTINCT d.subject_id) AS num_deaths
+FROM diagnoses_icd d
+JOIN patients p ON d.subject_id = p.subject_id
+WHERE (d.icd_code LIKE '304.%' OR d.icd_code LIKE '305.5%')
+  AND strftime('%Y-%m', d.charttime) = strftime('%Y-%m', p.dod)
+  AND date(p.dod) >= '2100-01-01'
+  AND date(d.charttime) BETWEEN '2100-01-01' AND '2100-12-31';
+```
+
+* **Diagnosis filter** – `304.xx` and `305.5x` capture opioid dependence/abuse codes that imply long‑term/current use.
+* **Month‑matching logic** – `strftime('%Y-%m', …)` extracts the year‑month of both the diagnosis (`charttime`) and death date (`dod`). The comparison ensures the two dates fall in the same calendar month.
+* **Time window** – Both diagnosis and death dates are constrained to the 2100 calendar year.
+
+The query returned a single row with `num_deaths = 0`, indicating that, within this dataset and under these criteria, no patient died during the same month as their long‑term opioid use diagnosis in the specified period.",1
+58,gpt-oss-20b,"**First height measurement for patient 10013049 (since 25 months before “current” = 2100‑12‑31 23:59:00)**
+
+| Measurement | Value | Unit | Timestamp |
+|-------------|-------|------|-----------|
+| Height | 183.0 | cm | 2100‑06‑23 09:33:00 |
+
+The earliest recorded height after the cutoff date (2098‑11‑30 23:59:00) was taken on **June 23, 2100 at 09:33 UTC**, with a value of **183.0 cm**.",1
+59,gpt-oss-20b,"**Top 3 most frequent laboratory tests given during the same hospital visit after a dysphonia diagnosis in 2100**
+
+| Rank | Lab Test (label) | Count of occurrences |
+|------|------------------|----------------------|
+| 1    | **Glucose**      | 9 |
+| 2    | **Urea nitrogen**| 8 |
+| 3    | **Sodium**        | 8 |
+
+*These counts were derived by joining the `diagnoses_icd` table (for dysphonia ICD‑9 code *78442*) with the `labevents` and `d_labitems` tables, filtering for chart times in the year 2100, and considering only lab events that occurred **after** the diagnosis time within the same admission.*",1
+60,gpt-oss-20b,"Patient 10018081’s earliest recorded procedure within the last year (using a “current” date of **2100‑12‑31 23:59:00**) was logged at:
+
+**2100‑12‑28 00:00:00**
+
+This is the minimum `charttime` value for that patient in the `procedures_icd` table between 2099‑12‑31 23:59:00 and 2100‑12‑31 23:59:00.",1
+61,gpt-oss-20b,"**Answer**
+
+Patient **10020786** had their most recent magnesium laboratory test during their last hospital stay on:
+
+```
+July 4, 2100 at 06:35 (UTC)
+```
+
+This was the final magnesium measurement recorded in the period from admission (07/01 12:45) to discharge (07/05 17:20).
+
+*Note:* The “current time” for this query was set to **2100‑12‑31 23:59:00** as requested.",1
+62,gpt-oss-20b,"**Patient:** 10015272
+**Last hospital encounter (admission):** 27993466 – admitted on *2100‑06‑21 18:36:00*.
+
+**Most recent MRSA screen microbiology test during that stay:**
+- **Date & time:** *2100‑06‑21 22:35:00*
+- **Table entry:** `microbiologyevents` (subject_id = 10015272, hadm_id = 27993466, test_name = “mrsa screen”).
+
+So the last MRSA screening performed for this patient in their most recent admission occurred on **June 21, 2100 at 22:35 UTC**.",1
+63,gpt-oss-20b,"**Top‑3 drugs prescribed to patients who were in their 30s during/after 2100**
+
+| Rank | Drug (as stored in *prescriptions.drug*) | # of prescriptions |
+|------|-------------------------------------------|---------------------|
+| 1 | **“0.9% sodium chloride”** | **19** |
+| 2 | **“bag”** | **9** |
+| 3 | **“metoprolol tartrate”** | **7** |
+
+These counts come from a direct aggregation of the `prescriptions` table joined to patient demographics, filtered for:
+
+* prescriptions starting on or after January 1 2100 (`starttime ≥ '2100-01-01'`);
+* patients whose age at that start time (year difference between `starttime` and their date‑of‑birth) was **30–39**.
+
+The query used was:
+
+```sql
+SELECT pres.drug,
+       COUNT(*) AS cnt
+FROM prescriptions pres
+JOIN patients pat ON pres.subject_id = pat.subject_id
+WHERE date(pres.starttime) >= '2100-01-01'
+  AND (strftime('%Y', pres.starttime) - strftime('%Y', pat.dob)) BETWEEN 30 AND 39
+GROUP BY pres.drug
+ORDER BY cnt DESC
+LIMIT 3;
+```
+
+These three medications were the most frequently recorded prescriptions for that age group in the time window specified.",1
+64,gpt-oss-20b,"**Last stool‑microbiology test for patient 10037975**
+
+| Date & Time | Test(s) Recorded |
+|-------------|------------------|
+| **2100‑02‑11 11:03:00** | • *Clostridioides difficile* PCR<br>• Campylobacter culture<br>• Ova + parasites<br>• Fecal culture (including “fecal culture – r/o vibrio”) |
+
+All of these stool‑related microbiology tests were entered at the same timestamp. The next microbiology event for this patient was a blood culture on 2100‑02‑12, so the February 11 entry is the most recent stool‑microbiology test in the database.",1
+65,gpt-oss-20b,"**Answer:**
+No – the last “calculated total CO₂” value on the first hospital visit for patient **10038933** was **26.0 mmol/L**, which is *not* less than the second‑to‑last measurement (also 26.0 mmol/L). The two values were identical, so the last value did not fall below the previous one.",1
+66,gpt-oss-20b,"There were **0** open‑heart valvuloplasty procedures of the mitral valve performed without replacement in the year preceding “2100‑12‑31 23:59:00” (i.e., from 2099‑01‑01 to 2099‑12‑31).",1
+67,gpt-oss-20b,"**Top 5 most frequent output events (last year, relative to the “current” time of 2100‑12‑31)**
+
+| Rank | Item ID | Label (from `d_items`)          | Frequency |
+|------|---------|---------------------------------|-----------|
+| 1    | 226559  | foley                           | 3,842     |
+| 2    | 226588  | chest tube #1                   |   394     |
+| 3    | 226560  | void                            |   254     |
+| 4    | 226606  | cerebral ventricular #1         |   200     |
+| 5    | 227510  | tf residual                     |   170     |
+
+These counts come from the `outputevents` table filtered to events between **2099‑12‑31 00:00:00** and **2100‑12‑31 23:59:00**, grouped by `itemid`, then joined with `d_items` to retrieve human‑readable labels.",1
+68,gpt-oss-20b,"**Last calcium (urine) lab value for patient 10021487 in December 2100**
+
+| Date & Time          | Value | Units |
+|----------------------|-------|-------|
+| 21‑Dec‑2100 09:04:00 | **15.2** | mg/dl |
+
+This is the most recent record between 01‑Dec‑2100 and 31‑Dec‑2100 for that patient.",1
+69,gpt-oss-20b,"**Patients who received a serology / blood microbiology test since January 1, 2100**
+
+| Period | Test type | # of distinct patients |
+|--------|-----------|------------------------|
+| ≥ 2100‑01‑01 (current time set to 2100‑12‑31 23:59:00) | Blood microbiology (specimen_type = “blood”) | **40** |
+
+The count was obtained by querying the `microbiologyevents` table for records with a `charttime` on or after 2023‑01‑01 and a `spec_type_desc` containing “blood”, then taking the distinct `subject_id`s.",0
+70,gpt-oss-20b,"**New prescriptions for patient 10039831 on “today” (2100‑12‑31) compared with the day before**
+
+| # | Drug name | Dose value | Unit | Route | Start time |
+|---|-----------|------------|------|-------|-------------|
+| 1 | insulin | 0.0 | unit | sc | 23:00 UTC |
+| 2 | vial | 1.0 | vial | iv | 21:00 UTC |
+| 3 | glucagon | 1.0 | mg | im | 23:00 UTC |
+| 4 | ampicillin‑sulbactam | 3.0 | g | iv | 20:00 UTC |
+| 5 | pantoprazole | 40.0 | mg | iv | 21:00 UTC |
+| 6 | 0.9 % sodium chloride (mini bag plus) | 100.0 | ml | iv | 20:00 UTC |
+| 7 | sodium chloride 0.9 % flush | 3.0 | ml | iv | 21:00 UTC |
+| 8 | 5 % dextrose | 250.0 | ml | iv | 21:00 UTC |
+| 9 | 0.9 % sodium chloride | 500.0 | ml | iv | 23:00 UTC |
+
+**How we got this list**
+
+1. **Set the reference time** to `2100‑12‑31 23:59:00` (as requested).
+2. Queried the `prescriptions` table for all rows belonging to subject 10039831 where the prescription start date is *today* (`DATE(starttime) = '2100-12-31'`).
+3. Excluded any drug that was already prescribed on *yesterday* (`DATE(starttime) = '2100-12-30'`) by using a `NOT IN` sub‑query on the drug name.
+
+The resulting rows represent drugs newly introduced today that were **not** present in the patient’s prescription list from the previous day. If you need further breakdown (e.g., grouping by route or dose), let me know!",1
+71,gpt-oss-20b,"The first mini‑BAL microbiology test (the earliest “mini-bal” record) for patient **10027602** was performed on 2100‑12‑02 14:50 UTC.
+In that set of tests, the respiratory culture identified **Staphylococcus aureus** (coagulase‑positive). Thus, the organism found in the patient’s first mini‑BAL microbiology test was:
+
+**Staphylococcus aureus**",1
+72,gpt-oss-20b,"**Four most frequently performed lab tests in the last year (from 2099‑12‑31 to 2100‑12‑31)**
+
+| Rank | Lab test (itemid) | Count |
+|------|-------------------|-------|
+| 1 | Chloride – **50902** | 1,004 |
+| 2 | Sodium – **50983**   | 1,001 |
+| 3 | Hematocrit – **51221** | 982 |
+| 4 | Creatinine – **50912** | 959 |
+
+These counts were derived from the `labevents` table (joined to `d_labitems` for readable labels) with a filter on `charttime` between **2099‑12‑31 00:00:00** and **2100‑12‑31 23:59:59**, using the current time set to “2100‑12‑31 23:59:00” as requested.",1
+73,gpt-oss-20b,"**Three medications most frequently ordered for patients aged 60 or older (as of 2100‑12‑31 23:59:00)**
+
+| Rank | Medication |
+|------|------------|
+| 1    | **0.9 % sodium chloride** |
+| 2    | **sodium chloride 0.9 % flush** |
+| 3    | **insulin** |
+
+These were identified by joining the `prescriptions` table with patient ages (calculated from DOB against the fixed date “2100‑12‑31 23:59:00”) and selecting the top three drugs by prescription count for patients whose age was ≥60.",1
+74,gpt-oss-20b,"For patient **10038933** on **09 26 (2021)**, the ICU chart shows two administrations of D5 ½ NS:
+
+| Time | Amount |
+|------|--------|
+| 11:12 AM | 1 000 mL |
+| 9:03 PM  | 1 000 mL |
+
+**Total administered:** **2 000 mL** (≈ 2 liters).",1
+75,gpt-oss-20b,"The highest recorded **25‑hydroxyvitamin D** value for patient 10029484 since November 21, 2000 was:
+
+- **33.0 ng/mL**
+
+(Obtained from the `labevents` table where `itemid = 50853`, which corresponds to “25‑oh vitamin d”.)",1
+76,gpt-oss-20b,"**Result**
+
+After querying the MIMIC‑IV database for patients who
+
+1. were diagnosed with *post‑procedural (iatrogenic) pneumothorax* (`ICD‑9 5121`), and
+2. received an **introduction of a nutritional substance into the upper gastrointestinal tract** via a natural or artificial opening procedure (PEG, naso‑gastric tube, Sengstaken tube – ICD‑9 codes 4311, 4319, 9606, 9607) **within the same calendar month** as that diagnosis,
+
+the query returned **no records**. Therefore:
+
+> **Number of patients meeting all criteria: 0**
+
+---
+
+### How the search was performed
+
+| Step | SQL snippet | Explanation |
+|------|-------------|-------------|
+| 1 | `SELECT COUNT(*) FROM diagnoses_icd WHERE icd_code='icd9|5121';` | Confirmed only one diagnosis of iatrogenic pneumothorax in the data. |
+| 2 | Joined that admission to `procedures_icd`, filtering for feeding‑tube codes and ensuring `charttime` ≥ diagnosis time **and** same month (`strftime('%Y-%m',…)`). | This ensures the procedure occurred after the diagnosis but within the same month. |
+| 3 | Returned distinct `subject_id`. | Gives unique patients; result was empty. |
+
+Because there are no admissions where both conditions co‑occur, the answer is zero.
+
+---
+
+### Caveats & Next Steps
+
+* **Coding Variability** – If other ICD‑9/10 codes were used for post‑procedural pneumothorax or feeding‑tube placement in your dataset, expanding the code list may yield matches.
+* **Temporal Granularity** – The query uses calendar month boundaries. A stricter 30‑day window (e.g., `date(p.charttime) <= date(d.charttime,'+30 days')`) would produce the same result here but could be useful for other analyses.
+* **Data Availability** – MIMIC‑IV covers admissions from 2008–2019; any events outside this range are not represented.
+
+Feel free to adjust the code list or time window if you suspect additional relevant codes.",0
+77,gpt-oss-20b,"**Patient:** 10035185
+**ICU stay:** first visit (icustay_id = 39084876)
+**Vital sign queried:** Mean arterial pressure (MAP, itemid 220052)
+
+| Measurement order | Charttime           | MAP (mmHg) |
+|-------------------|---------------------|------------|
+| 2nd‑to‑last       | 2020‑05‑19 08:00:00 | **81.0**   |
+| Last              | 2020‑05‑19 09:00:00 | **72.0**   |
+
+**Difference**
+
+\[
+\text{Last} - \text{2nd‑to‑last} = 72.0 \;-\; 81.0 = -9.0 \text{ mmHg}
+\]
+
+So, the mean blood pressure dropped by **9 mmHg** from the second‑to‑last to the last measurement during that ICU stay.",1
+78,gpt-oss-20b,"Only **one** patient met the criteria – they received a diagnosis of “arthropathy, unspecified, lower leg” (ICD‑9 71696) and had a single internal mammary‑coronary artery bypass (ICD‑9 3615) performed later that same month in 2100.",1
+79,gpt-oss-20b,"**Answer**
+
+Only **1 patient** in 2100 underwent a radical excision of other lymph nodes during the same hospital visit *after* the reopening of a recent thoracotomy site.
+
+---
+
+### How we got that number
+
+| Step | What was done |
+|------|---------------|
+| 1. Identify procedures | From `d_icd_procedures` we found:<br>• **icd9 | 4059** – “radical excision of other lymph nodes”<br>• **icd9 | 3403** – “reopening of recent thoracotomy site”. |
+| 2. Pull admissions in 2100 | Queried `admissions` for all stays with `admittime` between `2100‑01‑01` and `2101‑01‑01`. |
+| 3. Join procedures to admissions | Joined on `hadm_id` (the admission identifier). |
+| 4. Require both codes in the same stay | Grouped by `hadm_id` and used conditional aggregation: <br>```sql
+HAVING SUM(CASE WHEN icd_code='icd9|4059' THEN 1 ELSE 0 END) > 0
+   AND SUM(CASE WHEN icd_code='icd9|3403' THEN 1 ELSE 0 END) > 0
+```
+| 5. Count distinct patients | `COUNT(DISTINCT subject_id)` returned **1**. |
+| 6. Verify order (optional) | The procedure with `icd9|3403` occurred on 2020‑10‑03 and the lymph‑node excision (`icd9|4059`) on 2020‑10‑09 for the same admission, satisfying “after reopening”. |
+
+---
+
+### Quick SQL that produced the result
+
+```sql
+SELECT COUNT(DISTINCT a.subject_id) AS num_patients
+FROM admissions AS a
+JOIN procedures_icd AS p ON a.hadm_id = p.hadm_id
+WHERE a.admittime >= '2100-01-01' AND a.admittime < '2101-01-01'
+GROUP BY a.hadm_id, a.subject_id
+HAVING SUM(CASE WHEN p.icd_code='icd9|4059' THEN 1 ELSE 0 END) > 0
+   AND SUM(CASE WHEN p.icd_code='icd9|3403' THEN 1 ELSE 0 END) > 0;
+```
+
+**Result:** `num_patients = 1`.
+
+Feel free to ask if you need more details (e.g., the specific admission ID, dates, or patient demographics).",1
+80,gpt-oss-20b,"**Answer**
+
+Yes – patient **10021487** had oxygen saturation (SaO₂) values above 97.0 on December 12, 2100.
+
+- The maximum SaO₂ recorded that day was **100.0 %**.
+- There were **12 separate readings** with SaO₂ > 97.0 on that date.
+
+So the answer to your question is *yes*.",1
+81,gpt-oss-20b,"**Answer**
+
+Only **one unique patient** received a prescription for *dextromethorphan‑guaifenesin (sugar free)* during the year 2100.
+
+| Patient ID | Drug                                 | Prescription Start |
+|------------|--------------------------------------|--------------------|
+| 10027445   | dextromethorphan-guaifenesin (sugar free) | 2100‑08‑17 11:00:00 |
+
+**Explanation**
+
+- The query searched the `prescriptions` table for any drug name containing “dextromethorphan-guaifenesin”.
+- It limited results to prescriptions whose `starttime` fell within **January 1, 2100 – December 31, 2100**.
+- Counting distinct `subject_id`s returned a single patient.",1
+82,gpt-oss-20b,"**Answer**
+
+Only **one** unique patient received a closed percutaneous needle biopsy of the kidney in the MIMIC‑IV cohort after the year 2100.
+
+- The procedure is coded as **icd10|0b538zz** (Renal Biopsy, Percutaneous).
+- In the `procedures_icd` table this code appears once for patient ID **10021312**, on 21 Aug 2100 at 17:35 UTC.",1
+83,gpt-oss-20b,"**Most frequent microbiology tests performed within ± 60 days of a single‑LIMA coronary artery bypass graft (ICD‑9 3615) in the MIMIC‑IV cohort**
+
+| Rank | Microbiology test name | # of occurrences |
+|------|------------------------|------------------|
+| 1 | **MRSA screen** | **5** |
+| 2 | **Urine culture** | **4** |
+| 3 | **C. difficile PCR** | **1** |
+
+> *No fourth distinct test was recorded within the two‑month window for patients who underwent this specific procedure.*
+
+### How we derived it
+
+1. **Identify the procedure of interest**
+   - ICD‑9 code `icd9|3615` = “single internal mammary‑coronary artery bypass” (i.e., one LIMA graft, open approach).
+
+2. **Join with microbiology data**
+   - Linked `procedures_icd` and `microbiologyevents` on patient (`subject_id`) and admission (`hadm_id`).
+
+3. **Time filter**
+   - Included only microbiology records where `charttime` fell between the procedure time and 60 days afterward:
+     ```sql
+     m.charttime >= p.charttime
+     AND m.charttime <= date(p.charttime, '+60 days')
+     ```
+
+4. **Aggregation**
+   - Counted occurrences of each distinct `test_name`, sorted descending, limited to top 4.
+
+The query returned only three unique test names; the third (C. difficile PCR) had a single occurrence, and no fourth distinct test met the criteria within the specified timeframe.",1
+84,gpt-oss-20b,"**Patients Diagnosed with Chronic Systolic Heart Failure (ICD‑9 code 428.22) in the MIMIC‑IV dataset for year 2100**
+
+| Subject ID |
+|------------|
+| 10021666   |
+| 10021938   |
+| 10023117   |
+
+**Summary**
+
+- **Number of unique patients:** 3
+- **Diagnosis code used:** `icd9|42822` (ICD‑9‑CM for *chronic left ventricular failure*, i.e., chronic systolic heart failure)
+
+These IDs were extracted directly from the `diagnoses_icd` table where the `icd_code` matched `icd9|42822`. No other patients in the dataset had this specific chronic systolic heart failure diagnosis.",1
+85,gpt-oss-20b,"**Drugs prescribed to patient 10018501 during the same 08‑2010 hospital stay *after* the alcohol‑detoxification event (ICD‑9 9462 on 11 Aug 2100):**
+
+| Prescription start time | Drug name / regimen |
+|--------------------------|---------------------|
+| 12 Aug 2100 01:00 | **Phenobarbital – ICU alcohol withdrawal (initial load/rescue dose)** |
+| 11 Aug 2100 02:00 | **Haloperidol** |
+| 11 Aug 2100 08:00 | **Omeprazole** |
+| 11 Aug 2100 08:00 | **Phenobarbital alcohol withdrawal dose taper (days 2‑7)** |
+| 13 Aug 2100 02:00 | **Docusate sodium (liquid)** |
+| 13 Aug 2100 08:00 | **Phenobarbital alcohol withdrawal dose taper (days 2‑7)** |
+| 15 Aug 2100 08:00 | **Phenobarbital alcohol withdrawal dose taper (days 2‑7)** |
+| 15 Aug 2100 15:00 | **Sarna lotion** |
+| 16 Aug 2100 08:00 | **Phenobarbital alcohol withdrawal dose taper (days 2‑7)** |
+| 11 Aug 2100 17:00 | **Latanoprost 0.005% ophthalmic solution** |
+
+> *All of the above prescriptions were initiated after the detoxification procedure on 11 Aug 2010 and fall within the same admission (hadm_id = 28479513).*
+
+The most prominent drug for alcohol withdrawal was **phenobarbital**, administered in several tapering regimens as well as an initial ICU rescue dose. Other medications included antipsychotic haloperidol, proton‑pump inhibitor omeprazole, laxative docusate sodium, skin lotion (sarna), and ophthalmic latanoprost.",1
+86,gpt-oss-20b,"The total hospital cost for patient **10020187** during the year 2100 is:
+
+| Year | Subject ID | Total Cost (USD) |
+|------|------------|------------------|
+| 2100 | 10020187   | **$2,371.19** |
+
+This figure was obtained by summing all entries in the `cost` table that belong to patient 10020187 and whose `chargetime` falls within 1‑Jan‑2100 to 31‑Dec‑2100.",1
+87,gpt-oss-20b,"For patient **10022880**, the very first admission recorded in the MIMIC‑IV database shows an age of **66 years** at the time of that initial hospital visit.",1
+88,gpt-oss-20b,"**Answer:**
+No – the second free‑calcium measurement on patient 10027602’s last hospital visit was **higher**, not lower, than the first one.
+
+| Measurement order | Charttime          | ItemID | Free Calcium (mg/dL) |
+|-------------------|--------------------|--------|-----------------------|
+| 1st (first)       | 2020‑11‑23 16:25   | 50808  | **1.06**              |
+| 2nd (second)      | 2020‑11‑24 05:36   | 50808  | **1.11**              |
+
+The values were taken from the *labevents* table for the most recent admission (`hadm_id = 28166872`). The second measurement (1.11 mg/dL) is greater than the first (1.06 mg/dL), so it is not less than the first value.",1
+89,gpt-oss-20b,Patient **10020786** was admitted to the hospital **once** since the year 2100.,1
+90,gpt-oss-20b,"Here are the **five most common diagnoses** recorded in MIMIC‑IV (based on ICD‑9/10 codes mapped to their long titles):
+
+| Rank | Diagnosis (long title) | Count |
+|------|------------------------|-------|
+| 1 | Unspecified essential hypertension | 42 |
+| 2 | Other and unspecified hyperlipidemia | 29 |
+| 3 | Diabetes mellitus without mention of complication, type II or unspecified type, not stated as uncontrolled | 23 |
+| 4 | Tobacco use disorder | 19 |
+| 5 | Atrial fibrillation | 19 |
+
+These counts come from a join between the `diagnoses_icd` table (which stores ICD codes per admission) and the `d_icd_diagnoses` lookup table that provides the human‑readable diagnosis description. The query used was:
+
+```sql
+SELECT d.long_title AS diagnosis, COUNT(*) AS cnt
+FROM diagnoses_icd di
+JOIN d_icd_diagnoses d ON di.icd_code = d.icd_code
+GROUP BY d.long_title
+ORDER BY cnt DESC
+LIMIT 5;
+```
+
+Let me know if you’d like the same information for a specific patient cohort or filtered by admission type!",1
+91,gpt-oss-20b,"**MCHC measurements for patient 10007928 on their most recent admission (hadm_id 20338077)**
+
+| Order | Time of measurement | MCHC value |
+|-------|---------------------|------------|
+| 1st   | 2020‑04‑13 04:25:00 | **34.1** |
+| 2nd   | 2020‑04‑13 12:06:00 | **34.2** |
+
+The second measurement is higher by:
+
+\[
+34.2 \;-\; 34.1 \;=\; **0.1**
+\]
+
+So, the difference between the second and first MCHC values on that admission is **+0.1 (units as recorded in the database)**.",1
+92,gpt-oss-20b,"The query shows that **17 distinct patients** in the MIMIC‑IV database were prescribed a medication containing “senna” (e.g., senna, Senna, etc.).",1
+93,gpt-oss-20b,Yes – patient **10037928** has at least one diagnosis record dated in the year 2100.,1
+94,gpt-oss-20b,Patient 10014729 had **two** separate admissions (hospital visits) recorded in the year 2100.,1
+95,gpt-oss-20b,"**Answer**
+
+There is **one (1)** patient who meets both criteria:
+
+| `hadm_id` | `subject_id` | Date of Birth (`dob`) | Discharge time (`dischtime`) |
+|-----------|--------------|-----------------------|-----------------------------|
+| 21 027 282 | 10 018 081 | 2021‑07‑25 00:00:00   | *NULL* (still admitted) |
+
+- **Age calculation** – Using the reference date “2100‑12‑31”, the patient’s age is
+  \[
+  \frac{julianday('2100‑12‑31') - julianday('2021‑07‑25')}{365.25} \approx 79\,\text{years}
+  \]
+  which is ≥ 60 years.
+- **Current status** – The `dischtime` field is NULL, meaning the stay has not yet ended in the MIMIC‑IV dataset; thus the patient is considered “currently” admitted as of any future reference date (including the artificial time “2100‑12‑31 23:59:00”).
+
+No other admissions satisfy both conditions. Therefore:
+
+**Number of current patients aged 60 or older:** **1**.",1
+96,gpt-oss-20b,"The first specimen test given to patient **10021666** after 03/21/00 was recorded as:
+
+**`pt`**
+
+(From the `labevents` table, itemid 51274 – label “pt”.)",0
+97,gpt-oss-20b,"For patient **10021118**, there were **65** medication orders in the `prescriptions` table that started on or after **October 21, 2020**.",1
+98,gpt-oss-20b,"**Top 4 most frequently recorded laboratory tests in the MIMIC‑IV database**
+
+| Rank | Lab test | Number of times it was recorded |
+|------|----------|---------------------------------|
+| 1 | **Glucose** | 1,113 |
+| 2 | **Chloride** | 1,004 |
+| 3 | **Sodium** | 1,001 |
+| 4 | **Hemoglobin** | 985 |
+
+*These counts come from a direct query that joined the `labevents` table (lab result records) with the `d_labitems` lookup table to map each `itemid` to its label. The results are sorted by how many rows exist for each test in the dataset.*",0
+99,gpt-oss-20b,"Patient 10009628 received a **cell‑saver (intake) volume of 500 mL** on October 2, 2100 (the only recorded entry for that date in the `inputevents` table).",1
+100,gpt-oss-20b,"Yes – patient **10018423** had several laboratory measurements taken during the year 2100.
+
+A quick query of the `labevents` table shows entries for this subject in that year:
+
+| row_id | subject_id | hadm_id  | itemid | charttime           | valuenum | valueuom |
+|--------|------------|----------|--------|---------------------|----------|----------|
+| 3318   | 10018423   | 29366372 | 50808  | 2100‑05‑21 21:04:00 | 1.03     | mmol/l   |
+| 3319   | 10018423   | 29366372 | 50809  | 2100‑05‑21 21:04:00 | 125.00   | mg/dl    |
+| 3320   | 10018423   | 29366372 | 50817  | 2100‑05‑21 21:04:00 | 98.00    | %        |
+| …      | …          | …        | …      | …                   | …        | …        |
+
+(Only the first few rows are shown; the full result set contains many more entries from May 21–24, 2100.)
+
+Thus, patient 10018423 received multiple lab tests during that year.",1
+1,claude-sonnet-4,"Top 5 Most Common Drugs: Levetiracetam (3 prescriptions) Dose: 750 mg IV This is an antiepileptic drug, which is directly relevant to the epilepsy diagnosis Bag (3 prescriptions) IV fluid bags (various volumes) Standard supportive care for hospitalized patients Insulin (2 prescriptions) Diabetes management medication Likely for comorbid diabetes mellitus Bisacodyl (2 prescriptions) Laxative medication Often used to manage constipation in hospitalized patients Acetaminophen (2 prescriptions) Pain reliever and fever reducer Standard analgesic/antipyretic medication",1
+2,claude-sonnet-4,10025612,1
+3,claude-sonnet-4,14.0 k/ul,1
+4,claude-sonnet-4,Time elapsed since discharge: 4 hours and 22 minutes (0.18 days),0
+5,claude-sonnet-4,24.98 days,1
+6,claude-sonnet-4,"Perfect! Based on the analysis of the MIMIC-IV database, here are the five most commonly taken specimens for patients who received extirpation of matter from left lower lung lobe via natural or artificial opening endoscopic previously during the same month since 2100: Blood culture - 84 specimens taken Sputum - 48 specimens taken Urine - 33 specimens taken Peritoneal fluid - 33 specimens taken Bronchoalveolar lavage - 18 specimens taken",1
+7,claude-sonnet-4,Marital Status: Married,1
+8,claude-sonnet-4,"On the same day (2100-12-06), this patient was prescribed two drugs: Docusate sodium - 100mg administered via PO/NG route (multiple prescriptions) Lactated Ringers - 1000ml administered intravenously",1
+9,claude-sonnet-4,Overall Frequency: 1 procedure performed in the entire year 2100,1
+10,claude-sonnet-4,-5.00%,1
+11,claude-sonnet-4,"Total Output: 2,845 mL",1
+12,claude-sonnet-4,Answer: No organisms were detected in the most recent rapid respiratory viral screen & culture microbiology test for patient 10007818 since February 2100,1
+13,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database, here are the top five most frequently tested specimens: Blood culture - 222 tests Urine - 214 tests Sputum - 210 tests MRSA screen - 70 tests Stool - 43 tests",1
+14,claude-sonnet-4,"the last care unit they were in was ""med/surg"" (Medical/Surgical unit).",1
+15,claude-sonnet-4,The length of the first hospital stay for patient 10016742 is 4.96 days (approximately 5 days).,1
+16,claude-sonnet-4,"Gout, unspecified (ICD-9: 2749)",1
+17,claude-sonnet-4,"Results Blood culture, routine - 9 tests (60% of all microbiology tests) Specimen type: Blood culture MRSA screen - 3 tests (20% of all microbiology tests) Specimen type: MRSA screen Urine culture - 1 test (6.7% of all microbiology tests) Specimen type: Urine Respiratory culture - 1 test (6.7% of all microbiology tests) Specimen type: Sputum",0
+18,claude-sonnet-4,there are 0 current patients in their 30s.,1
+19,claude-sonnet-4,"Yes, patient 10005866 has had multiple diagnoses in the year 2100. The patient had 8 different diagnoses recorded on June 17, 2100",1
+20,claude-sonnet-4,Answer: 0 Patient 10004235 had 0 LR (Lactated Ringer's) inputs on December 24th of last year (2099-12-24).,1
+21,claude-sonnet-4,Patient 10022017 has been prescribed 57 medications since 2100.,1
+22,claude-sonnet-4,"Primary diagnoses for patient 10003400's most recent admission: Multiple myeloma, without mention of having achieved remission (ICD-9: 20300) Atrial fibrillation (ICD-9: 42731) Microscopic hematuria (ICD-9: 59972) Unspecified essential hypertension (ICD-9: 4019) Obesity, unspecified (ICD-9: 27800) Long-term (current) use of anticoagulants (ICD-9: v5861) Anticoagulants causing adverse effects in therapeutic use (ICD-9: e9342) Other nonspecific findings on examination of urine (ICD-9: 7919)",1
+23,claude-sonnet-4,"The difference between the second and first measurements is:
+7.8 - 9.9 = -2.1 k/ul",1
+24,claude-sonnet-4,MRSA Screen - This was the sole microbiology test conducted for the single patient with this diagnosis.,1
+25,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database, patient 10038999's first weight measurement during their first hospital encounter was 98.8 kg.",1
+26,claude-sonnet-4,"Based on the MIMIC-IV database, there were 9 prescriptions ordered for cyanocobalamin in 2100.",1
+27,claude-sonnet-4,Answer: 4 prescriptions were ordered for acetylcysteine (IV) in 2100.,1
+28,claude-sonnet-4,Diagnosis: Do not resuscitate status,1
+29,claude-sonnet-4,"patient 10038081 got their first blood EBV microbiology test on October 1, 2100 at 13:08:00",1
+30,claude-sonnet-4,patient 10003400 was last discharged from the hospital on 2100-06-15 at 15:05:00.,1
+31,claude-sonnet-4,Top 3 Most Common Procedures Extracorporeal circulation auxiliary to open heart surgery (ICD-9: 3961) Performed 2 times This procedure involves using a heart-lung machine to support circulation during cardiac surgery Insertion of catheter into spinal canal for infusion of therapeutic or palliative substances (ICD-9: 0390) Performed 1 time This involves placing a catheter in the spinal canal for delivering medications directly to the spine Injection of anesthetic into spinal canal for analgesia (ICD-9: 0391) Performed 1 time This is a spinal anesthesia procedure for pain management,1
+32,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database, patient 10036156 received several medications two or more times during their last hospital visit (admission ID 28019404, from July 15-17, 2100). The medications are: bag - prescribed 4 times (most frequent) sodium chloride 0.9% - prescribed 3 times neutra-phos - prescribed 3 times trazodone - prescribed 2 times pantoprazole - prescribed 2 times",1
+33,claude-sonnet-4,1,1
+34,claude-sonnet-4,"Insulin - 280 prescriptions
+
+Used for managing blood glucose levels in diabetic patients
+
+
+0.9% Sodium Chloride - 271 prescriptions
+
+Normal saline solution, commonly used for IV hydration and medication dilution
+
+
+Sodium Chloride 0.9% Flush - 264 prescriptions
+
+Used to flush IV lines and maintain patency of vascular access devices
+
+
+5% Dextrose - 217 prescriptions
+
+Glucose solution used for IV hydration and to provide calories
+
+
+Furosemide - 164 prescriptions
+
+A loop diuretic used to treat fluid retention and heart failure",1
+35,claude-sonnet-4,"Here's the breakdown by med/surg unit type:
+
+med/surg: 13 unique patients (30 total transfers)
+med/surg/trauma: 7 unique patients (13 total transfers)
+med/surg/gyn: 2 unique patients (4 total transfers)",1
+36,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database, yes, patient 10002428 did come to the ER during their first (and only) hospital encounter.",1
+37,claude-sonnet-4,"94 prescriptions for ""lactated ringers""",1
+38,claude-sonnet-4,"Summary: Patient 10019172 had 2 hospital visits:
+
+First visit: October 12-15, 2100 (elective admission via physician referral, discharged home)
+Second visit: November 19-25, 2100 (elective admission via physician referral, discharged to home health care)",1
+39,claude-sonnet-4,"The patient's diastolic blood pressure decreased by 11.0 mmHg from the first measurement to the last measurement during their ICU stay, going from 52.0 mmHg to 41.0 mmHg.",1
+40,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database, 1 patient was prescribed albuterol 0.083% neb soln within the same hospital visit after being diagnosed with personal history of malignant neoplasm of prostate in 2100.",1
+41,claude-sonnet-4,"Based on my query of the MIMIC-IV database, the last instance when patient 10021487's respiratory rate was greater than 17.0 on December 17, 2100 was at 23:00:00 (11:00 PM) with a respiratory rate of 23.0 insp/min (inspirations per minute).",1
+42,claude-sonnet-4,"All 9 medications listed below are NEW additions to the patient's medication list today:
+
+Insulin - 0.0 unit, subcutaneous (started at 23:00)
+Glucagon - 1.0 mg, intramuscular (started at 23:00)
+0.9% Sodium Chloride - 500.0 ml, intravenous (started at 23:00)
+Pantoprazole - 40.0 mg, intravenous (started at 21:00)
+Sodium Chloride 0.9% Flush - 3.0 ml, intravenous (started at 21:00)
+5% Dextrose - 250.0 ml, intravenous (started at 21:00)
+Vial - 1.0 vial, intravenous (started at 21:00)
+Ampicillin-Sulbactam - 3.0 g, intravenous (started at 20:00)
+0.9% Sodium Chloride (mini bag plus) - 100.0 ml, intravenous (started at 20:00)",1
+43,claude-sonnet-4,0 people died within 2 months of being diagnosed with PTSD throughout the year 2100.,1
+44,claude-sonnet-4,"Patient ID with methicillin-susceptible staphylococcus aureus pneumonia since 2100:
+
+Patient ID: 10021487",1
+45,claude-sonnet-4,Currently Admitted Patients: There are 4 individuals who are currently admitted to the hospital (patients with admission records but no discharge time).,1
+46,claude-sonnet-4,"Yes, the last systolic blood pressure measurement (137.0 mmHg) is greater than the first measurement (127.0 mmHg).",1
+47,claude-sonnet-4,"The mean blood pressure of patient 10005817 was last observed at less than 76.0 mmHg on December 24, 2100 at 14:02:00, with a value of 64.0 mmHg.",1
+48,claude-sonnet-4,"Yes, patient 10006580 had an ""implantation or replacement of carotid sinus stimulation device, total system"" procedure in 2100.",1
+49,claude-sonnet-4,"Top 4 Most Frequent Subsequent Diagnoses:
+
+Unspecified essential hypertension (ICD9: 4019)
+
+Frequency: 2 occurrences
+
+
+Atrial fibrillation (ICD9: 42731)
+
+Frequency: 2 occurrences
+
+
+Long-term (current) use of anticoagulants (ICD9: V5861)
+
+Frequency: 2 occurrences
+
+
+Anxiety disorder, unspecified (ICD10: F419)
+
+Frequency: 1 occurrence",1
+50,claude-sonnet-4,"Results:
+
+Year 2100: 400.0 ml total volume
+Number of measurements: 4 recorded instances
+Average per measurement: 100.0 ml",1
+51,claude-sonnet-4,"Yes, the anion gap level is lower on 2100-06-15 05:34:00 compared to 2100-06-14 06:15:00.",1
+52,claude-sonnet-4,"The length of stay for patient 10004422's first ICU stay is 6.36 days.
+Here are the details:
+
+Patient ID: 10004422
+ICU Stay ID: 32155744
+Hospital Admission ID: 21255400
+ICU Unit: Cardiac Vascular Intensive Care Unit (CVICU)
+Admission Time: January 19, 2100 at 09:44:50
+Discharge Time: January 25, 2100 at 18:18:46
+Length of Stay: 6.36 days",1
+53,claude-sonnet-4,"Top 3 Most Commonly Prescribed Medications:
+
+Sodium Chloride (Saline) Solutions - 63 total prescriptions
+
+Prescribed to 100% of patients (7 out of 7)
+Various forms: IV fluids, flushes, mini bags
+This is commonly used for hydration and electrolyte balance
+
+
+Dextrose - 32 total prescriptions
+
+Prescribed to 71.4% of patients (5 out of 7)
+Typically 5% dextrose solution given intravenously
+Used for nutritional support and glucose maintenance
+
+
+Insulin - 27 total prescriptions
+
+Prescribed to 28.6% of patients (2 out of 7)
+Administered subcutaneously
+Used for diabetes management, which is common in elderly hospitalized patients",1
+54,claude-sonnet-4,"Based on the query results, patient 10009628's insurance plan on their last hospital encounter was Medicaid.",1
+55,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database, 1 patient was treated with endoscopic control of gastric or duodenal bleeding in the year 2100.
+The specific details are:
+
+Patient ID: 10019777
+Hospital Admission ID: 27738145
+Admission Date: March 3, 2100
+Procedure Date: March 4, 2100
+Discharge Date: March 20, 2100
+Procedure Code: ICD-9 4443 (endoscopic control of gastric or duodenal bleeding)
+
+This patient had a hospital stay of about 17 days, with the endoscopic procedure performed one day after admission.",1
+56,claude-sonnet-4,"Based on the query results, patient 10022281's first foley output time on 06/23/2100 was at 06:23:00 (6:23 AM), with an output volume of 150.0 ml.",1
+57,claude-sonnet-4,0 people died after being diagnosed with long term (current) use of opiate analgesic during the same month during the last year.,1
+58,claude-sonnet-4,"The first measurement of patient 10013049's height since 25 months ago (from the reference time of 2100-12-31 23:59:00) was:
+183.0 cm recorded on 2100-06-23 09:33:00
+This measurement was taken approximately 6 months and 8 days before the reference time, and it represents the earliest height measurement for this patient within the specified 25-month window (since 2098-12-01 23:59:00).",1
+59,claude-sonnet-4,"Top 3 Most Frequent Lab Tests for Dysphonia Patients in 2100:
+
+Glucose - 9 measurements
+
+Most frequently ordered test
+Tests performed from September 12 to September 19, 2100
+
+
+Urea Nitrogen - 8 measurements
+
+Second most frequent test
+Tests performed from September 13 to September 19, 2100
+
+
+Sodium - 8 measurements
+
+Third most frequent test (tied with several others)
+Tests performed from September 13 to September 19, 2100",1
+60,claude-sonnet-4,"Patient 10018081's first procedure time since 1 year ago (from the reference time of ""2100-12-31 23:59:00"") was 2100-12-28 00:00:00.",1
+61,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database, I found that:
+Patient 10020786 received their last magnesium test on July 4, 2100 at 6:35 AM during their last hospital encounter.",1
+62,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database, I found that patient 10015272's last MRSA screen microbiology test was performed on June 21, 2100 at 22:35:00 during their most recent hospital encounter.",1
+63,claude-sonnet-4,"Top 3 Prescribed Drugs for Patients in Their 30s (Since 2100)
+
+0.9% Sodium Chloride - 19 prescriptions
+
+Normal saline solution, commonly used for IV hydration and medication dilution
+
+
+Bag - 9 prescriptions
+
+This likely refers to IV bags or medication delivery systems
+
+
+Metoprolol Tartrate - 7 prescriptions
+
+A beta-blocker medication used to treat high blood pressure and heart conditions",1
+64,claude-sonnet-4,"Based on the results, the last time patient 10037975 got stool microbiology tests was on February 11, 2100 at 11:03:00.",1
+65,claude-sonnet-4,"No, the first measured calculated total CO2 level (26.0 meq/l) was not less than the second-to-last measurement (26.0 meq/l). Both values are equal at 26.0 meq/l",1
+66,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database, here are the findings:
+Number of open heart valvuloplasty procedures of mitral valve without replacement in the previous year (2099): 0",1
+67,claude-sonnet-4,"Here are the top 5 most frequent output events from the past year (December 31, 2099 to December 31, 2100):
+
+Foley (itemid: 226559) - 3,866 events
+
+This refers to Foley catheter urine output, the most common output measurement
+
+
+Chest tube #1 (itemid: 226588) - 394 events
+
+Drainage from the first chest tube, used to remove fluid/air from pleural space
+
+
+Void (itemid: 226560) - 254 events
+
+Natural urination/voiding events
+
+
+Cerebral ventricular #1 (itemid: 226606) - 200 events
+
+Drainage from the first cerebral ventricular drain, used to monitor/manage intracranial pressure
+
+
+TF residual (itemid: 227510) - 173 events
+
+Tube feeding residual volume measurements, indicating gastric contents before feeding",1
+68,claude-sonnet-4,"The last value of the calcium urine lab test for patient 10021487 in December 2100 was 15.2 mg/dl, recorded on December 21, 2100 at 09:04:00.",1
+69,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database, 41 unique patients received serology/blood microbiology tests since January 1, 2100.",0
+70,claude-sonnet-4,"Starting at 20:00:
+
+Ampicillin-sulbactam 3.0g IV (antibiotic)
+0.9% sodium chloride (mini bag plus) 100ml IV (IV fluid)
+
+Starting at 21:00:
+
+Vial 1.0 vial IV
+Pantoprazole 40.0mg IV (proton pump inhibitor)
+Sodium chloride 0.9% flush 3.0ml IV (IV flush)
+5% dextrose 250.0ml IV (IV fluid/glucose)
+
+Starting at 23:00:
+
+Insulin 0.0 unit SC (subcutaneous)
+Glucagon 1.0mg IM (intramuscular)
+0.9% sodium chloride 500.0ml IV (IV fluid)",1
+71,claude-sonnet-4,"Based on the query results, I can see that patient 10027602 had mini-BAL microbiology tests performed on 2100-12-02 at 14:50:00. The first mini-BAL test chronologically was the gram stain, which showed no organism (None). However, the respiratory culture from the same mini-BAL sample at the same time showed Staph aureus coag + (Staphylococcus aureus, coagulase positive).
+So the organism found in patient 10027602's first mini-BAL microbiology test was Staphylococcus aureus (coagulase positive)",1
+72,claude-sonnet-4,"Based on the MIMIC-IV database analysis, the four most frequently performed lab tests in the past year (from December 31, 2099 to December 31, 2100) are:
+
+Chloride - 1,004 tests performed
+Sodium - 1,001 tests performed
+Hematocrit - 982 tests performed
+Creatinine - 959 tests performed",1
+73,claude-sonnet-4,"Based on the MIMIC-IV database analysis, the three most commonly ordered medications for patients aged 60 or above are:
+
+Sodium chloride 0.9% flush - 124 prescriptions
+0.9% sodium chloride - 122 prescriptions
+Insulin - 111 prescriptions",1
+74,claude-sonnet-4,"Here are the details:
+
+2 separate administrations of D5 1/2NS (item ID 225823)
+First administration: 1,000 mL at 11:12 AM
+Second administration: 1,000 mL at 9:03 PM
+Total amount: 2,000 mL",1
+75,claude-sonnet-4,"The patient had only one 25-OH vitamin D measurement recorded since November 1, 2100, which was 33.0 ng/ml. This value falls within the typical sufficient range for vitamin D (generally considered ≥30 ng/ml or ≥75 nmol/L)",1
+76,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database, here are the findings:
+Answer: 1 patient",1
+77,claude-sonnet-4,"Results:
+
+First measurement: 73.0 mmHg at 2100-05-18 17:29:00
+Second-to-last measurement: 81.0 mmHg at 2100-05-19 08:00:00
+Difference: 81.0 - 73.0 = 8.0 mmHg",0
+78,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database, 1 patient underwent single internal mammary-coronary artery bypass during the same month after being diagnosed with arthropathy, unspecified, lower leg, in 2100.",1
+79,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database, I found that 1 patient in 2100 underwent radical excision of other lymph nodes within the same hospital visit after reopening of a recent thoracotomy site.",1
+80,claude-sonnet-4,"Yes, the SaO2 of patient 10021487 was greater than 97.0 on 12/12/2100 on multiple occasions.",1
+81,claude-sonnet-4,Answer: 1 person received a prescription for dextromethorphan-guaifenesin (sugar free) throughout the year.,1
+82,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database, 1 patient was treated with closed percutaneous needle biopsy of kidney since 2100.",1
+83,claude-sonnet-4,"Clinical Context:
+The MRSA screen being the most common test aligns with standard cardiac surgery protocols, where screening for methicillin-resistant Staphylococcus aureus is routine to prevent surgical site infections, which are particularly serious complications in cardiac surgery patients.",1
+84,claude-sonnet-4,"Patient IDs:
+
+10015272 - Diagnosed with chronic systolic (congestive) heart failure
+10015931 - Diagnosed with acute on chronic systolic (congestive) heart failure
+10021666 - Diagnosed with chronic systolic heart failure
+10021938 - Diagnosed with chronic systolic heart failure
+10023117 - Diagnosed with chronic systolic heart failure
+10037861 - Diagnosed with acute on chronic systolic heart failure",1
+85,claude-sonnet-4,"""phenobarbital alcohol withdrawal dose taper (days 2-7)"" - prescribed on 2100-08-11
+""phenobarbital - icu alcohol withdrawal (initial load / rescue dose)"" - prescribed on 2100-08-12",0
+86,claude-sonnet-4,"The total hospital cost for patient 10020187 during their stay in 2100 is $2,371.19.",1
+87,claude-sonnet-4,"Based on the MIMIC-IV database records, patient 10022880 was 66 years old on their first hospital visit. This first admission occurred on March 31, 2100 at 07:15:00, and the patient's age at that time was recorded as 66 years.",1
+88,claude-sonnet-4,"Answer: No, the second free calcium measurement (1.11 mmol/L) is NOT less than the first measurement (1.06 mmol/L). The second measurement is actually higher than the first measurement.",1
+89,claude-sonnet-4,Patient 10020786 was admitted to the hospital 1 time since 2100.,1
+90,claude-sonnet-4,"Based on the MIMIC-IV database analysis, here are the five most common diagnoses:
+
+Unspecified Essential Hypertension (42 cases)
+
+High blood pressure without a specific underlying cause
+
+
+Other and Unspecified Hyperlipidemia (29 cases)
+
+Elevated levels of lipids (fats) in the blood, including high cholesterol
+
+
+Diabetes Mellitus Type II, Not Stated as Uncontrolled (23 cases)
+
+Type 2 diabetes without mention of complications or poor control
+
+
+Tobacco Use Disorder (19 cases)
+
+Addiction or dependence on tobacco products
+
+
+Atrial Fibrillation (19 cases)
+
+Irregular heart rhythm affecting the heart's upper chambers",1
+91,claude-sonnet-4,"Perfect! Now I can calculate the difference between the second and first MCHC measurements during the last hospital visit:
+
+First MCHC value: 34.1% (measured on 2100-04-13 04:25:00)
+Second MCHC value: 34.2% (measured on 2100-04-13 12:06:00)
+
+Difference: 34.2% - 34.1% = 0.1%",1
+92,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database, 17 patients were prescribed senna",1
+93,claude-sonnet-4,"Yes, patient 10037928 did receive diagnoses in 2100. Specifically, the patient received 6 diagnoses on November 13, 2100 at 01:31:00, all associated with hospital admission ID 28543425.",1
+94,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database, patient 10014729 visited the hospital 2 times in the year 2100.",1
+95,claude-sonnet-4,"Based on my analysis of the MIMIC-IV database with the current time set to December 31, 2100, there are 44 current patients aged 60 or above.",0
+96,claude-sonnet-4,"MRSA Screen - This was performed on March 31, 2100 at 04:00:00. The specimen type was ""mrsa screen"" and the test name was ""mrsa screen""",1
+97,claude-sonnet-4,"Answer: Patient 10021118 had 65 medications ordered since October 1, 2100.",1
+98,claude-sonnet-4,"Based on the MIMIC-IV database analysis, here are the top 4 most frequent lab tests:
+
+Chloride - 1,004 tests
+Sodium - 1,001 tests
+Hematocrit - 982 tests
+Creatinine - 959 tests
+
+These results make clinical sense as they represent fundamental laboratory measurements:
+
+Chloride and Sodium are key electrolytes that are routinely monitored
+Hematocrit measures the percentage of blood volume occupied by red blood cells
+Creatinine is a crucial kidney function marker",1
+99,claude-sonnet-4,"Based on my query of the MIMIC-IV database, patient 10009628 received a total cell saver intake amount of 500.0 ml on October 2nd, 2100.
+The record shows:
+
+Patient ID: 10009628
+Date/Time: 2100-10-02 13:40:00
+Amount: 500.0 ml
+Item: OR cell saver intake",1
+100,claude-sonnet-4,"Yes, patient 10018423 received extensive lab testing in 2100.",1

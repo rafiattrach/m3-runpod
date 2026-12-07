@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# uv / virtualenv
+.venv/
+
+# Tools
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local MIMIC-IV data (downloaded by `m3 init`)
+m3_data/
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
+
+# EHRSQL database (fetched by scripts/get_data.py)
+data/
