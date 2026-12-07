@@ -2,12 +2,12 @@
   "model": "gpt-oss-20b",
   "judge_model": "gpt-oss-20b",
   "questions": 100,
-  "correct": 61,
-  "accuracy": 0.61,
-  "errors": 6,
-  "median_seconds": 41.96,
-  "mean_tool_calls": 8.81,
-  "total_prompt_tokens": 2194911,
-  "total_completion_tokens": 186325,
-  "wall_seconds_this_run": 323.8
+  "correct": 69,
+  "accuracy": 0.69,
+  "errors": 3,
+  "median_seconds": 41.01,
+  "mean_tool_calls": 9.05,
+  "total_prompt_tokens": 2402351,
+  "total_completion_tokens": 198526,
+  "wall_seconds_this_run": 2472.3
 }

@@ -45,9 +45,9 @@ EHRSQL (NAACL 2024 shared task), the same 100 questions and the same database as
 | gpt-oss-20b, local desktop client (M3 paper) | humans | 93% |
 | Claude Sonnet 4, desktop client (M3 paper) | gpt-oss-20b judge | 82% |
 | gpt-oss-20b, local desktop client (M3 paper) | gpt-oss-20b judge | 82% |
-| **gpt-oss-20b on Runpod Serverless, unattended (this repo)** | gpt-oss-20b judge | **61%** |
+| **gpt-oss-20b on Runpod Serverless, unattended (this repo)** | gpt-oss-20b judge | **69%** |
 
-The Runpod run answers all 100 questions in 5.4 minutes of wall time with up to three GPU workers, 8.81 tool calls per question on average, and no human in the loop. In the paper a person sat with each conversation in a desktop app.
+The Runpod run answers each question in a median of 41 seconds with 9 tool calls on average, and no human in the loop. In the paper a person sat with each conversation in a desktop app.
 
 **The grader.** A model can't be trusted to grade until it has been checked, so `m3rp judge-check`
 regrades the 200 hand-labelled answers from the paper. The judge (gpt-oss-20b on the same endpoint)
